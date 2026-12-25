@@ -76,11 +76,10 @@ function arteSobre(i) {
   </g>
   <text x="17" y="129" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="104" fill="${PAPEL}">${i + 1}</text>
   <text x="14" y="126" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="104" fill="${TINTA}">${i + 1}</text>
-  <g transform="translate(18 146) rotate(-2)">
-    <rect width="222" height="66" fill="${PAPEL}"/>
+  <g transform="translate(18 150) rotate(-2)">
+    <rect width="222" height="56" fill="${PAPEL}"/>
     <text x="12" y="20" font-family="Courier New,Courier,monospace" font-size="13" fill="${TINTA}">Para</text>
     <text x="12" y="44" font-family="Times New Roman,Times,serif" font-weight="700" font-size="24" fill="${TINTA}">${c.nombreCompleto}</text>
-    <text x="12" y="60" font-family="Courier New,Courier,monospace" font-size="13" fill="${TINTA}">De ${c.de}</text>
   </g>`;
 }
 
