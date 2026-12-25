@@ -1,8 +1,8 @@
 /* Ilustraciones: capa de color corrida respecto a la línea, como en risografía. */
 const TINTA = "#17140F", PAPEL = "#EDE4CF", PAPEL2 = "#E8E0C0";
-const TINTAS = ["#FF48B0", "#3D8BFF", "#FF7A2F", "#2FB86A"];
-const SOMBRAS = ["#A8186B", "#1C4FA3", "#A8430E", "#14683A"];
-const NOMBRES_RETO = ["Sopla las velas", "Revienta tu nombre", "Sacude la maraca", "Quítate la mascarilla"];
+const TINTAS = ["#FF48B0", "#3D8BFF", "#FF7A2F", "#A78BFF", "#2FB86A"];
+const SOMBRAS = ["#A8186B", "#1C4FA3", "#A8430E", "#5A3FB0", "#14683A"];
+const NOMBRES_RETO = ["Sopla las velas", "Revienta tu nombre", "Sacude la maraca", "Mantén el equilibrio", "Quítate la mascarilla"];
 
 /* Borde rasgado: siempre el mismo por sobre, para que coincidan las piezas. */
 function borde(semilla) {
@@ -27,6 +27,8 @@ const ICONOS = [
   `<ellipse cx="33" cy="27" rx="19" ry="22" fill="#3D8BFF"/><g fill="none" stroke="${TINTA}" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="30" cy="25" rx="19" ry="22"/><path d="M27 51h6l-3-4zM30 52q-8 6 0 10t0 8"/></g><text x="30" y="34" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="25" fill="${TINTA}">A</text>`,
   /* maraca */
   `<g transform="rotate(35 30 34)"><ellipse cx="33" cy="21" rx="16" ry="19" fill="#FF7A2F"/><g fill="none" stroke="${TINTA}" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="30" cy="19" rx="16" ry="19"/><path d="M15 14q15 8 30 0M15 23q15 8 30 0M27 38h6v28h-6z"/></g></g>`,
+  /* equilibrio */
+  `<circle cx="33" cy="30" r="20" fill="#A78BFF"/><path d="M6 56q26 16 52 0v7q-26 14-52 0z" fill="#FFE800"/><g fill="none" stroke="${TINTA}" stroke-width="2.4" stroke-linejoin="round"><circle cx="30" cy="28" r="20"/><path d="M12 20q18 9 36 0M11 34q19 9 38 0M3 53q27 16 54 0v7q-27 14-54 0z"/></g>`,
   /* pepino */
   `<circle cx="33" cy="36" r="24" fill="#2FB86A"/><circle cx="30" cy="34" r="18" fill="#E6F2A8"/><g fill="none" stroke="${TINTA}" stroke-width="2.4"><circle cx="30" cy="34" r="24"/><circle cx="30" cy="34" r="18" stroke-width="1.4"/></g><g fill="${TINTA}">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="30" cy="24" rx="1.6" ry="3.6" transform="rotate(${a} 30 34)"/>`).join("")}</g>`,
 ];
@@ -39,6 +41,11 @@ function textura(i) {
   }
   if (i === 2) return `<path d="M0 228${"l9-9 9 9".repeat(20)}V240H0Z" fill="${PAPEL}" opacity=".9"/>`;
   if (i === 3) {
+    let s = "";
+    for (let k = 0; k < 3; k++) s += `<path d="M0 ${234 - k * 8}${"q10-9 20 0t20 0".repeat(9)}" fill="none" stroke="${PAPEL}" stroke-width="2.6"/>`;
+    return s;
+  }
+  if (i === 4) {
     let s = "";
     for (let x = 0; x < 360; x += 10) s += `<rect x="${x}" y="${(x / 10) % 2 ? 220 : 230}" width="10" height="10" fill="${PAPEL}"/>`;
     return s;
@@ -54,7 +61,7 @@ function arteSobre(i) {
   for (let y = 9; y < 90; y += 9) agujeros.push(`<circle cx="0" cy="${y}" r="2.7"/><circle cx="72" cy="${y}" r="2.7"/>`);
   return `
   <rect width="360" height="240" fill="${TINTAS[i]}"/>
-  ${textura(i)}
+  <svg width="360" height="240" overflow="hidden">${textura(i)}</svg>
   <path d="M0 38H360" stroke="${TINTA}" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>
   <text x="76" y="25" font-family="Courier New,Courier,monospace" font-weight="700" font-size="13" fill="${TINTA}">Rasga por aquí</text>
   <g transform="translate(268 54) rotate(3)">
@@ -150,24 +157,20 @@ function cara() {
   </svg>`;
 }
 function pepino() {
-  return `<svg viewBox="0 0 64 72" aria-hidden="true"><g transform="translate(2 2)">${ICONOS[3]}</g></svg>`;
+  return `<svg viewBox="0 0 64 72" aria-hidden="true"><g transform="translate(2 2)">${ICONOS[4]}</g></svg>`;
 }
 
-/* ---------- ruleta ---------- */
-const COL_RULETA = ["#FF7A2F", "#2FB86A", "#FF48B0"];
-function ruleta() {
-  const R = 150, s = CUMPLE.restaurantes, n = s.length, paso = 360 / n;
-  const pt = (g, r) => [r * Math.sin((g * Math.PI) / 180), -r * Math.cos((g * Math.PI) / 180)].map((v) => v.toFixed(1)).join(" ");
-  return `<svg class="ruleta" viewBox="-170 -186 340 356" aria-hidden="true">
-   <circle cx="6" cy="6" r="${R}" fill="#3D8BFF"/>
-   <g id="disco">${s.map((r, i) => {
-     const a = i * paso, b = a + paso, m = a + paso / 2;
-     return `<path d="M0 0L${pt(a, R)}A${R} ${R} 0 0 1 ${pt(b, R)}Z" fill="${COL_RULETA[i]}" stroke="${TINTA}" stroke-width="3.5" stroke-linejoin="round"/>
-     <g transform="rotate(${m})"><text y="-94" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="29" fill="${TINTA}">${r.nombre.split(" da ").map((t, k, arr) => `<tspan x="0" dy="${k ? 28 : 0}">${k ? "da " + t : t}</tspan>`).join("")}</text></g>`;
-   }).join("")}</g>
-   <circle r="17" fill="${PAPEL}" stroke="${TINTA}" stroke-width="3.5"/>
-   <path d="M-15-182H15L0-138Z" fill="#FFE800" stroke="${TINTA}" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+/* ---------- reto 4: pelota sobre el tapete ---------- */
+function tapete() {
+  return `<svg class="tapete" viewBox="0 0 320 320" role="img" aria-label="Pelota sobre un tapete con un círculo en el centro">
+  <rect x="14" y="14" width="298" height="298" fill="#A78BFF"/>
+  <g fill="${PAPEL}" opacity=".5">${Array.from({ length: 121 }, (_, k) => `<circle cx="${32 + (k % 11) * 26}" cy="${32 + Math.floor(k / 11) * 26}" r="2.4"/>`).join("")}</g>
+  <rect x="8" y="8" width="298" height="298" fill="none" stroke="${TINTA}" stroke-width="3.5"/>
+  <g id="meta"><circle r="62" fill="${PAPEL}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M-9 0H9M0-9V9" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="pelota"><circle cx="4" cy="4" r="31" fill="#FF48B0"/><circle r="31" fill="none" stroke="${TINTA}" stroke-width="3.5"/><g id="giro" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"><path d="M-28-12q28 14 56 0M-28 12q28 14 56 0"/></g></g></svg>`;
 }
+
+const COL_REST = ["#FF7A2F", "#2FB86A", "#FF48B0"];
 
 /* ---------- sol de trama de puntos (portada) ---------- */
 function trama() {

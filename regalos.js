@@ -1,5 +1,5 @@
 /* ============================================================
-   AQUÍ SE EDITA TODO EL CONTENIDO DE LA APP
+   AQUÍ SE EDITA TODO EL CONTENIDO DE LA PÁGINA
    Cambia los textos entre comillas y vuelve a publicar.
    ============================================================ */
 window.CUMPLE = {
@@ -12,9 +12,10 @@ window.CUMPLE = {
   // Si "titulo" queda vacío, el vale dice "Regalo sorpresa"
   // y le pide a Adriana mostrártelo para que se lo entregues.
   regalos: [
-    { titulo: "", detalle: "" },
-    { titulo: "", detalle: "" },
-    { titulo: "", detalle: "" },
+    { titulo: "Un rubor en crema", detalle: "Para darles color a las mejillas." },
+    { titulo: "Una sombra en crema", detalle: "Para que los ojos también celebren." },
+    { titulo: "Unas aromáticas de lavanda", detalle: "Para un rato de calma, sin afán." },
+    { titulo: "Un canguro para ir a pilates", detalle: "Para llevar tus cosas a clase con las manos libres." },
     {
       titulo: "Una cita en Bèl",
       detalle:
@@ -43,7 +44,7 @@ window.CUMPLE = {
 
   mensajeFinal: [
     "Mamá:",
-    "Soplaste, reventaste, bailaste y hasta te quitaste la mascarilla. Los cuatro regalos son tuyos.",
+    "Soplaste velas, reventaste bombas, bailaste, hiciste equilibrio y hasta te quitaste la mascarilla. Los cinco regalos son tuyos.",
     "Que este año venga lleno de salud, de risas y de planes. Te quiero mucho.",
   ],
 };

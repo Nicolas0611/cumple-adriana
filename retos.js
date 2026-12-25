@@ -4,7 +4,7 @@ const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* 1. SOPLAR LAS VELAS ------------------------------------------------ */
 Retos[0] = {
-  ayuda: "Acerca el celular a la boca y sopla fuerte. La app usa el micrófono solo para sentir el soplo: no graba nada.",
+  ayuda: "Acerca el celular a la boca y sopla fuerte. La página usa el micrófono solo para sentir el soplo: no graba nada.",
   iniciar(zona, listo, mensaje) {
     zona.innerHTML = `${torta()}<div class="acciones">
       <button class="btn" id="mic" type="button">Usar el micrófono</button>
@@ -24,7 +24,7 @@ Retos[0] = {
         timers.push(setTimeout(() => {
           velas.forEach((x) => x.classList.remove("apagada"));
           Sonido.chispa();
-          mensaje("Eran velas mágicas. ¡Otra vez, más duro!");
+          mensaje("Eran velas mágicas. ¡Otra vez!");
           ronda = 2;
           timers.push(setTimeout(() => (bloqueado = false), 1200));
         }, 1300));
@@ -111,7 +111,7 @@ Retos[1] = {
     let i = 0, bombas = [], raf = 0, ultimo = 0, prox = 0, fin = 0, carril = 0;
     const marcar = () => casillas.forEach((c, k) => { c.classList.toggle("hecha", k < i); c.classList.toggle("sigue", k === i); });
     marcar();
-    mensaje(`Busca la ${letras[0]}.`);
+    mensaje(`Revienta las bombas en orden. Empieza por la ${letras[0]}.`);
     function crear() {
       const hay = bombas.some((b) => b.letra === letras[i]);
       const letra = !hay || Math.random() < 0.35 ? letras[i] : Math.random() < 0.5 ? letras[Math.floor(Math.random() * letras.length)] : otras[Math.floor(Math.random() * otras.length)];
@@ -226,8 +226,99 @@ Retos[2] = {
   },
 };
 
-/* 4. QUITARSE LA MASCARILLA ------------------------------------------ */
+/* 4. MANTENER EL EQUILIBRIO ------------------------------------------ */
 Retos[3] = {
+  ayuda: "Pon el celular acostado en la palma de la mano. Inclínalo para llevar la pelota al círculo y mantenerla ahí.",
+  iniciar(zona, listo, mensaje) {
+    zona.innerHTML = `${tapete()}<div class="barra" role="progressbar" aria-label="Equilibrio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${"<i></i>".repeat(20)}</div>
+      <div class="acciones"><button class="btn" id="empezar" type="button">Empezar</button></div>`;
+    const svg = zona.querySelector(".tapete"), pelota = zona.querySelector("#pelota"), giro = zona.querySelector("#giro"), meta = zona.querySelector("#meta");
+    const barra = zona.querySelector(".barra"), cubos = [...barra.children], META = 62, SEG = 7;
+    let x = 80, y = 85, vx = 0, vy = 0, mx = 160, my = 160, modo = null, base = null, inc = { x: 0, y: 0 }, dedo = null;
+    let tiempo = 0, t0 = 0, antes = 0, raf = 0, fin = false, dentro = false, tSensor = 0, tFin = 0, hito = 0;
+    const dibujar = () => {
+      pelota.setAttribute("transform", `translate(${x.toFixed(0)} ${y.toFixed(0)})`);
+      giro.setAttribute("transform", `rotate(${(x * 1.6).toFixed(0)})`);
+      meta.setAttribute("transform", `translate(${mx.toFixed(0)} ${my.toFixed(0)})`);
+    };
+    dibujar();
+    // Gravedad proyectada sobre la pantalla: funciona igual en iPhone y Android.
+    function inclinar(e) {
+      if (e.beta == null || e.gamma == null) return;
+      const b = (e.beta * Math.PI) / 180, g = (e.gamma * Math.PI) / 180;
+      const v = { x: Math.cos(b) * Math.sin(g), y: Math.sin(b) };
+      base ||= v;
+      inc = { x: v.x - base.x, y: v.y - base.y };
+      if (modo === "espera") { modo = "inclinar"; mensaje("Lleva la pelota al círculo."); }
+    }
+    function conDedo() {
+      if (modo === "dedo" || fin) return;
+      modo = "dedo";
+      zona.querySelector(".acciones").innerHTML = "";
+      mensaje("Arrastra la pelota y no la dejes salir del círculo.");
+    }
+    const pos = (e) => { const r = svg.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 320 }; };
+    svg.addEventListener("pointerdown", (e) => { if (modo !== "dedo") return; try { svg.setPointerCapture(e.pointerId); } catch {} dedo = pos(e); });
+    svg.addEventListener("pointermove", (e) => { if (dedo) dedo = pos(e); });
+    const soltar = () => (dedo = null);
+    svg.addEventListener("pointerup", soltar); svg.addEventListener("pointercancel", soltar);
+    zona.querySelector("#empezar").onclick = async () => {
+      zona.querySelector("#empezar").disabled = true;
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission)
+          await DeviceOrientationEvent.requestPermission(); // iPhone pregunta aquí
+      } catch {}
+      if (!zona.isConnected) return;
+      modo = "espera";
+      window.addEventListener("deviceorientation", inclinar);
+      zona.querySelector(".acciones").innerHTML = `<button class="enlace" id="condedo" type="button">Prefiero usar el dedo</button>`;
+      zona.querySelector("#condedo").onclick = conDedo;
+      tSensor = setTimeout(() => { if (modo === "espera") conDedo(); }, 1200);
+      raf = requestAnimationFrame(cuadro);
+    };
+    function cuadro(t) {
+      if (fin) return;
+      raf = requestAnimationFrame(cuadro);
+      if (!t0) { t0 = antes = t; return; }
+      if (t - antes < 1000 / 30) return;
+      const total = Math.min(0.3, (t - antes) / 1000), pasos = Math.ceil(total / 0.034);
+      antes = t;
+      for (let k = 0; k < pasos && !fin; k++) avanzar(total / pasos, (t - t0) / 1000);
+    }
+    // Pasos cortos y parejos: se mueve igual en un celular lento que en uno rápido.
+    function avanzar(dt, s) {
+      if (modo === "inclinar") {
+        vx += (inc.x * 900 + Math.sin(s * 0.9) * 22) * dt; vy += (inc.y * 900 + Math.cos(s * 0.7) * 22) * dt;
+        // Dentro del círculo la pelota se frena y tira un poco al centro.
+        if (dentro) { vx += (mx - x) * 5 * dt; vy += (my - y) * 5 * dt; }
+        const freno = 1 - (dentro ? 3.2 : 1.7) * dt;
+        vx *= freno; vy *= freno;
+      } else if (modo === "dedo") {
+        mx = 160 + Math.sin(s * 0.5) * 72; my = 160 + Math.sin(s * 0.7) * 62;
+        if (dedo) { vx = (dedo.x - x) * 9; vy = (dedo.y - y) * 9; } else { vx *= 0.9; vy *= 0.9; }
+      } else return;
+      x += vx * dt; y += vy * dt;
+      if (x < 41 || x > 273) { x = Math.max(41, Math.min(273, x)); vx *= -0.45; }
+      if (y < 41 || y > 273) { y = Math.max(41, Math.min(273, y)); vy *= -0.45; }
+      const ya = Math.hypot(x - mx, y - my) < META - 12;
+      if (ya !== dentro) { dentro = ya; svg.classList.toggle("dentro", ya); if (ya) Sonido.tic(); }
+      const antesT = Math.floor(tiempo);
+      tiempo = ya ? tiempo + dt : Math.max(0, tiempo - dt * 0.35);
+      if (ya && Math.floor(tiempo) > antesT) Sonido.siguienteNota();
+      if (hito < 1 && tiempo > SEG * 0.35) { hito = 1; mensaje("¡Eso! Respira y sostén."); }
+      if (hito < 2 && tiempo > SEG * 0.7) { hito = 2; mensaje("¡Ya casi, no te muevas!"); }
+      const n = Math.round((tiempo / SEG) * 20);
+      cubos.forEach((c, k) => c.classList.toggle("llena", k < n));
+      barra.setAttribute("aria-valuenow", Math.min(100, n * 5));
+      dibujar();
+      if (tiempo >= SEG) { fin = true; mensaje("¡Qué equilibrio!"); tFin = setTimeout(listo, 800); }
+    }
+    return () => { fin = true; cancelAnimationFrame(raf); clearTimeout(tSensor); clearTimeout(tFin); window.removeEventListener("deviceorientation", inclinar); };
+  },
+};
+
+/* 5. QUITARSE LA MASCARILLA ------------------------------------------ */
+Retos[4] = {
   ayuda: "Primero toca los pepinos. Después pasa el dedo por toda la cara hasta que quede limpia.",
   iniciar(zona, listo, mensaje) {
     zona.innerHTML = `<div class="cara">${cara()}<canvas width="640" height="760" aria-label="Mascarilla: pasa el dedo para quitarla" role="img"></canvas>
