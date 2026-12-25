@@ -82,7 +82,7 @@ function portada() {
       <h1 tabindex="-1"><span class="feliz">Feliz cumpleaños,</span>
       <button type="button" class="nombre" id="nombre" aria-label="${CUMPLE.nombre}. Toca para que suene una nota">${CUMPLE.nombre}</button></h1>
       <p class="intro">${intro}</p>
-      ${todos() ? `<a class="btn" href="#final">Leer la carta final</a>` : ""}
+      ${todos() ? `<a class="btn" href="#final">Ver la carta y el video</a>` : ""}
     </header>
     <ol class="pila">${TODOS.map((i) => {
       const abierto = E.abiertos[i], ok = libre(i);
@@ -225,7 +225,7 @@ function vale(i) {
       rec
         ? `${(r.enlaces || []).map((l, k) => `<a class="${k ? "enlace" : "btn"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texto)}</a>`).join("")}
            <a class="${r.enlaces ? "enlace" : "btn"}" target="_blank" rel="noopener" href="${wa(`Reclamo mi regalo ${i + 1}: ${r.titulo}. Firma: ${CUMPLE.nombre}`)}">Avisarle a ${esc(CUMPLE.de)} por WhatsApp</a>
-           ${i < N - 1 ? (E.abiertos[i + 1] ? "" : `<a class="enlace" href="#${ganado(i + 1) ? "sobre" : "reto"}-${i + 2}">Ir al reto ${i + 2}</a>`) : `<a class="enlace" href="#final">Leer la carta final</a>`}`
+           ${i < N - 1 ? (E.abiertos[i + 1] ? "" : `<a class="enlace" href="#${ganado(i + 1) ? "sobre" : "reto"}-${i + 2}">Ir al reto ${i + 2}</a>`) : `<a class="enlace" href="#final">Ver la carta y el video</a>`}`
         : `<button type="button" class="btn" id="reclamar">Reclamar regalo</button>`
     }</div></section>`;
   recien = false;
@@ -261,13 +261,29 @@ function final() {
   const r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante].nombre : null;
   app.innerHTML = `<section class="final">${volver}<article class="vale carta-final"><h1 tabindex="-1">Feliz cumpleaños</h1>
     ${CUMPLE.mensajeFinal.map((p, k) => `<p class="vale-d" style="--k:${k}">${esc(p)}</p>`).join("")}</article>
+    <h2>Un video para ti</h2>
+    <div class="foto"><video id="video" src="mama.mp4" poster="mama.jpg" width="720" height="1280" preload="metadata" playsinline aria-label="Fotos de ${esc(CUMPLE.nombre)} con música"></video></div>
+    <div class="acciones"><button type="button" class="btn" id="verlo">Ver el video</button></div>
     <div class="acciones"><button type="button" class="btn" id="cancion">Tocar el Feliz cumpleaños</button></div>
     <h2>Tus regalos</h2><ul class="lista">${TODOS.map((i) => `<li style="--c:${TINTAS[i]}"><a href="#vale-${i + 1}">${esc(regalo(i).titulo)}</a></li>`).join("")}
     <li style="--c:#FFE800"><a href="#cena">${r ? `Comida en ${esc(r)}` : "Elegir dónde vamos a comer"}</a></li></ul></section>`;
   Confeti.fiesta();
-  const ts = [];
+  const ts = [], v = $("#video"), bv = $("#verlo");
+  v.muted = !E.sonido;
+  // Mientras corre el video, los demás sonidos se callan para no tapar la música.
+  const callar = (si) => { Sonido.on = !si && E.sonido; };
+  const poner = () => { v.play().catch(() => avisar("No se pudo abrir el video. Revisa el internet y toca otra vez.")); };
+  bv.onclick = poner;
+  v.onclick = () => { if (!v.controls) poner(); };
+  v.onplay = () => {
+    callar(true); bv.parentNode.hidden = true;
+    if (!v.controls) { v.controls = true; v.scrollIntoView({ block: "center", behavior: quieto() ? "auto" : "smooth" }); }
+  };
+  v.onpause = () => callar(false);
+  v.onended = () => { callar(false); v.controls = false; bv.textContent = "Verlo otra vez"; bv.parentNode.hidden = false; Confeti.fiesta(); };
   $("#cancion").onclick = (e) => {
     const b = e.currentTarget; b.disabled = true;
+    v.pause(); callar(false);
     Sonido.despertar();
     ts.push(setTimeout(() => {
       const d = Sonido.cancion();
@@ -275,7 +291,7 @@ function final() {
       ts.push(setTimeout(() => (b.disabled = false), d * 1000));
     }, 60));
   };
-  return () => ts.forEach(clearTimeout);
+  return () => { ts.forEach(clearTimeout); v.onpause = null; v.pause(); callar(false); };
 }
 
 /* ---------- rutas ---------- */
@@ -300,6 +316,6 @@ addEventListener("hashchange", ver);
 
 const bs = $("#sonido");
 const pintarSonido = () => { Sonido.on = E.sonido; bs.textContent = `Sonido: ${E.sonido ? "sí" : "no"}`; bs.setAttribute("aria-pressed", E.sonido); };
-bs.onclick = () => { E.sonido = !E.sonido; guardar(); pintarSonido(); if (E.sonido) { Sonido.despertar(); Sonido.chispa(); } };
+bs.onclick = () => { E.sonido = !E.sonido; guardar(); pintarSonido(); const v = $("#video"); if (v) v.muted = !E.sonido; if (v && !v.paused) Sonido.on = false; else if (E.sonido) { Sonido.despertar(); Sonido.chispa(); } };
 pintarSonido();
 ver();

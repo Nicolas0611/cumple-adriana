@@ -1,4 +1,4 @@
-/* Todo el sonido se sintetiza aquí: no hay archivos de audio. */
+/* Los sonidos de los retos se sintetizan aquí. La música del video va dentro de mama.mp4. */
 const Sonido = (() => {
   let ctx = null, master = null, on = true, ruidoBuf = null, mudo = null, pedido = 0, sono = false;
   const VOL = 1.5;

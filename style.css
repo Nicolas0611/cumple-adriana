@@ -232,3 +232,7 @@ legend{font:18px/1.4 var(--helv);margin-bottom:18px;padding:0}
 .lista li:nth-child(odd){transform:rotate(-.8deg)}.lista li:nth-child(even){transform:rotate(.7deg)}
 
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.foto{position:relative;width:min(100%,330px,calc((100dvh - 150px)*.5625));margin:18px auto 0;padding:12px;background:var(--hoja);border:2.5px solid var(--tinta);box-shadow:7px 7px 0 var(--rosa);transform:rotate(1.4deg)}
+.foto::before{content:"";position:absolute;z-index:1;left:50%;top:-17px;width:112px;height:32px;margin-left:-56px;background:var(--amarillo);transform:rotate(-4deg);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+.foto video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:var(--tinta)}
+.final h2+.foto{margin-top:28px}
