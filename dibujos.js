@@ -2,7 +2,6 @@
 const TINTA = "#17140F", PAPEL = "#EDE4CF", PAPEL2 = "#E8E0C0";
 const TINTAS = ["#FF48B0", "#3D8BFF", "#FF7A2F", "#A78BFF", "#2FB86A"];
 const SOMBRAS = ["#A8186B", "#1C4FA3", "#A8430E", "#5A3FB0", "#14683A"];
-const NOMBRES_RETO = ["Sopla las velas", "Revienta tu nombre", "Sacude la maraca", "Mantén el equilibrio", "Quítate la mascarilla"];
 
 /* Borde rasgado: siempre el mismo por sobre, para que coincidan las piezas. */
 function borde(semilla) {
@@ -133,10 +132,18 @@ function maraca(color) {
   <g fill="none" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"><ellipse cx="70" cy="78" rx="57" ry="72"/><path d="M59 149h22v118H59zM15 60q55 26 110 0M15 96q55 26 110 0M18 66l14 34 14-26 14 32 14-30 14 28 14-32 14 24"/></g></svg>`;
 }
 
-/* ---------- reto 4: cara ---------- */
-function cara() {
-  return `<svg class="cara-svg" viewBox="0 0 320 380" aria-hidden="true">
-  <path d="M24 384q6-62 78-74l118 0q72 12 78 74Z" fill="#3D8BFF"/>
+/* ---------- la cara, con o sin mascarilla ---------- */
+const MASCARA = (() => {
+  let s = 7, t = "";
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 90; k++) {
+    const x = 84 + r() * 152, y = 134 + r() * 160;
+    if (Math.hypot((x - 160) / 78, (y - 212) / 88) < 1) t += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1 + r() * 2.6).toFixed(1)}" fill="${k % 3 ? "#4FA574" : "#B9E8C6"}"/>`;
+  }
+  return `<path d="M160 122c50 0 82 24 82 76 0 62-36 106-82 106s-82-44-82-106c0-52 32-76 82-76Z" fill="#7DCB9B" stroke="${TINTA}" stroke-width="2.5"/>${t}<g fill="#F9BE97"><ellipse cx="124" cy="192" rx="28" ry="18"/><ellipse cx="196" cy="192" rx="28" ry="18"/><ellipse cx="160" cy="268" rx="40" ry="21"/></g>`;
+})();
+function caraDentro(o = {}) {
+  return `  <path d="M24 384q6-62 78-74l118 0q72 12 78 74Z" fill="#3D8BFF"/>
   <path d="M128 286h64v46q-32 26-64 0Z" fill="#F0A77C"/>
   <path d="M18 380q6-62 78-74 24 40 64 40t64-40q72 12 78 74" fill="none" stroke="${TINTA}" stroke-width="3.5"/>
   <circle cx="69" cy="214" r="15" fill="#F0A77C" stroke="${TINTA}" stroke-width="3"/><circle cx="251" cy="214" r="15" fill="#F0A77C" stroke="${TINTA}" stroke-width="3"/>
@@ -144,17 +151,36 @@ function cara() {
   <path d="M160 96c58 0 90 40 90 100 0 68-40 116-90 116s-90-48-90-116c0-60 32-100 90-100Z" fill="#F9BE97"/>
   <g fill="#FF48B0" opacity=".55">${[[104, 236], [216, 236]].map(([cx, cy]) => { let s = ""; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const d = Math.hypot(a, b); if (d < 2.6) s += `<circle cx="${cx + a * 8 + (b % 2) * 4}" cy="${cy + b * 7}" r="${(3.6 - d).toFixed(1)}"/>`; } return s; }).join("")}</g>
   <path d="M160 96c58 0 90 40 90 100 0 68-40 116-90 116s-90-48-90-116c0-60 32-100 90-100Z" fill="none" stroke="${TINTA}" stroke-width="3.5"/>
+  ${o.mascara ? MASCARA : ""}
   <path d="M66 150C40 70 98 22 166 26s116 56 94 124q-30-34-98-34t-96 34Z" fill="#FF48B0"/>
   <path d="M60 146C34 66 92 18 160 22s116 56 94 124q-30-34-98-34t-96 34ZM74 118C92 64 160 46 214 66M118 108C134 84 196 74 244 104M160 22q34 8 30 40" fill="none" stroke="${TINTA}" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M104 160q20-13 40-3M176 157q20-10 40 3" fill="none" stroke="${TINTA}" stroke-width="5" stroke-linecap="round"/>
-  <g class="ojos-cerrados" fill="none" stroke="${TINTA}" stroke-width="3.5" stroke-linecap="round"><path d="M106 192q18 14 36 0M110 198l-5 6M124 201v7M138 198l5 6M178 192q18 14 36 0M182 198l-5 6M196 201v7M210 198l5 6"/></g>
-  <g class="ojos-abiertos" stroke="${TINTA}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M104 194q20-22 40 0q-20 17-40 0ZM176 194q20-22 40 0q-20 17-40 0Z" fill="#FFF"/><circle cx="124" cy="192" r="8" fill="#6B3A1E"/><circle cx="196" cy="192" r="8" fill="#6B3A1E"/><path d="M104 194l-9-6M110 187l-7-8M216 194l9-6M210 187l7-8" fill="none"/></g>
+  ${o.ojos === "abiertos" ? "" : `<g fill="none" stroke="${TINTA}" stroke-width="3.5" stroke-linecap="round"><path d="M106 192q18 14 36 0M110 198l-5 6M124 201v7M138 198l5 6M178 192q18 14 36 0M182 198l-5 6M196 201v7M210 198l5 6"/></g>`}
+  ${o.ojos !== "abiertos" ? "" : `<g stroke="${TINTA}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M104 194q20-22 40 0q-20 17-40 0ZM176 194q20-22 40 0q-20 17-40 0Z" fill="#FFF"/><circle cx="124" cy="192" r="8" fill="#6B3A1E"/><circle cx="196" cy="192" r="8" fill="#6B3A1E"/><path d="M104 194l-9-6M110 187l-7-8M216 194l9-6M210 187l7-8" fill="none"/></g>`}
   <path d="M160 196q-14 34-8 40 8 5 16 0" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/>
-  <path class="boca" d="M128 262q16-9 32-3 16-6 32 3-32 34-64 0Z" fill="#FF3D5A" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/><path class="boca" d="M128 262q32 9 64 0" fill="none" stroke="${TINTA}" stroke-width="2.4"/>
-  <g class="sonrisa" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M122 254q38 12 76 0q-4 40-38 40t-38-40Z" fill="#FF3D5A"/><path d="M129 258q31 8 62 0q-1 12-8 15-23 6-46 0-7-3-8-15Z" fill="#FFF" stroke-width="2"/></g>
-  <g class="brillos" fill="#FFE800" stroke="${TINTA}" stroke-width="2.6" stroke-linejoin="round">${[[40, 190, 1], [284, 172, 1.2], [270, 290, .8], [52, 280, .9], [292, 60, .9]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-20 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z"/>`).join("")}</g>
-  </svg>`;
+  ${o.feliz ? "" : `<path d="M128 262q16-9 32-3 16-6 32 3-32 34-64 0Z" fill="#FF3D5A" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/><path d="M128 262q32 9 64 0" fill="none" stroke="${TINTA}" stroke-width="2.4"/>`}
+  ${!o.feliz ? "" : `<g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M122 254q38 12 76 0q-4 40-38 40t-38-40Z" fill="#FF3D5A"/><path d="M129 258q31 8 62 0q-1 12-8 15-23 6-46 0-7-3-8-15Z" fill="#FFF" stroke-width="2"/></g>`}
+  ${!o.brillos ? "" : `<g class="brillos" fill="#FFE800" stroke="${TINTA}" stroke-width="2.6" stroke-linejoin="round">${[[40, 190, 1], [284, 172, 1.2], [270, 290, .8], [52, 280, .9], [292, 60, .9]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-20 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z"/>`).join("")}</g>`}`;
 }
+function cara(o) {
+  return `<svg class="cara-svg" viewBox="0 0 320 380" aria-hidden="true">${caraDentro(o)}</svg>`;
+}
+function rodaja(n, giro) {
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="#2FB86A"/><circle cx="30" cy="30" r="19" fill="#E6F2A8"/><g fill="none" stroke="${TINTA}"><circle cx="30" cy="30" r="25" stroke-width="2.4"/><circle cx="30" cy="30" r="19" stroke-width="1.4"/></g><g fill="${TINTA}">${Array.from({ length: n }, (_, k) => `<ellipse cx="30" cy="19" rx="1.9" ry="4" transform="rotate(${k * 60 + giro} 30 30)"/>`).join("")}</g></svg>`;
+}
+function luna() {
+  return `<svg viewBox="0 0 70 70" aria-hidden="true"><path d="M47 9A28 28 0 1 0 63 50 24 24 0 0 1 47 9Z" fill="#FFE800"/><path d="M44 6A28 28 0 1 0 60 47 24 24 0 0 1 44 6Z" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+/* Tres poses: dos para bailar y una de estatua. */
+function bailarina() {
+  const cuerpo = (brazos, piernas, giro) => `<g transform="rotate(${giro} 150 190)"><path d="M125 122h58l34 104H95Z" fill="#FF7A2F"/><g fill="#F9BE97"><circle cx="154" cy="78" r="30"/></g><path d="M116 84c-8-50 72-58 74-6 14 8 10 34-4 34 4-30-14-38-34-40-18 4-24 18-24 40-14 0-20-18-12-28Z" fill="#FF48B0"/>
+    <g fill="none" stroke="${TINTA}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="76" r="30"/><path d="M121 118h58l34 104H91Z"/><path d="M112 82c-8-50 72-58 74-6 14 8 10 34-4 34 4-30-14-38-34-40-18 4-24 18-24 40-14 0-20-18-12-28Z"/><path d="M140 80h.1M161 80h.1M141 92q10 9 19 0"/><path d="${brazos}"/><path d="${piernas}"/></g></g>`;
+  return `<svg viewBox="0 0 300 310" aria-hidden="true"><ellipse cx="150" cy="292" rx="104" ry="13" fill="#3D8BFF"/>
+    <g class="pose pa">${cuerpo("M124 128L78 104 62 58M176 128l46 22 34-32", "M134 222l-14 34 8 32h-18M170 222l22 30-6 34h18", -7)}</g>
+    <g class="pose pb">${cuerpo("M124 128L78 150 44 118M176 128l46-24 16-46", "M134 222l-22 30 6 34h-18M170 222l14 34-8 32h18", 7)}</g>
+    <g class="pose pc">${cuerpo("M124 128L84 160 112 184M176 128l40-34-18-40", "M140 222v66h-18M168 222l30 22-26 24", 0)}</g></svg>`;
+}
+
 function pepino() {
   return `<svg viewBox="0 0 64 72" aria-hidden="true"><g transform="translate(2 2)">${ICONOS[4]}</g></svg>`;
 }
@@ -165,8 +191,9 @@ function tapete() {
   <rect x="14" y="14" width="298" height="298" fill="#A78BFF"/>
   <g fill="${PAPEL}" opacity=".5">${Array.from({ length: 121 }, (_, k) => `<circle cx="${32 + (k % 11) * 26}" cy="${32 + Math.floor(k / 11) * 26}" r="2.4"/>`).join("")}</g>
   <rect x="8" y="8" width="298" height="298" fill="none" stroke="${TINTA}" stroke-width="3.5"/>
-  <g id="meta"><circle r="62" fill="${PAPEL}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M-9 0H9M0-9V9" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/></g>
-  <g id="pelota"><circle cx="4" cy="4" r="31" fill="#FF48B0"/><circle r="31" fill="none" stroke="${TINTA}" stroke-width="3.5"/><g id="giro" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"><path d="M-28-12q28 14 56 0M-28 12q28 14 56 0"/></g></g></svg>`;
+  <g id="huecos"></g>
+  <g id="meta"><circle id="aro" r="56" fill="${PAPEL}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M-9 0H9M0-9V9" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="pelota"><g class="bola"><circle cx="3" cy="3" r="22" fill="#FF48B0"/><circle r="22" fill="none" stroke="${TINTA}" stroke-width="3.5"/><g id="giro" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"><path d="M-20-8q20 10 40 0M-20 8q20 10 40 0"/></g></g></g></svg>`;
 }
 
 const COL_REST = ["#FF7A2F", "#2FB86A", "#FF48B0"];

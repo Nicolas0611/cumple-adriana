@@ -42,9 +42,26 @@ window.CUMPLE = {
     { nombre: "Abasto", tipo: "Cocina colombiana", mapa: "Abasto restaurante Bogotá" },
   ],
 
+  // Frases para el reto de grabarse
+  frases: [
+    "Hoy cumplo años, estoy divina y no pienso lavar ni un plato.",
+    "Señoras y señores, con ustedes: la reina de esta casa. Pueden aplaudir.",
+    "Este año me voy a consentir, y al que no le guste, que me traiga torta.",
+  ],
+
+  // Pilatunas para el reto de la llamada
+  pilatunas: [
+    { titulo: "El viaje a la Luna", guion: "Dile muy seria que te ganaste un viaje a la Luna, que sales mañana y que necesitas que te riegue las matas." },
+    { titulo: "La llamada en secreto", guion: "Habla toda la llamada en susurros. Si pregunta por qué, dile que las paredes también cumplen años." },
+    { titulo: "La cantante", guion: "Apenas conteste, cántate el Feliz cumpleaños completo, a todo pulmón, sin decir quién eres." },
+  ],
+
   mensajeFinal: [
     "Mamá:",
-    "Soplaste velas, reventaste bombas, bailaste, hiciste equilibrio y hasta te quitaste la mascarilla. Los cinco regalos son tuyos.",
-    "Que este año venga lleno de salud, de risas y de planes. Te quiero mucho.",
+    "Hoy te puse a soplar, a bailar, a hacer pilatunas y a romperte la cabeza. Era un juego, pero también una excusa para verte reír, porque tu risa es de las cosas que más quiero en la vida.",
+    "Tú siempre estás pendiente de todos. Por eso estos regalos son solo para ti: para que te consientas, para que descanses y para que te mires al espejo y veas lo que veo yo, una mujer hermosa, fuerte y llena de luz.",
+    "Gracias por tu amor, por tu paciencia y por estar ahí hasta en los días difíciles. Mucho de lo bueno que tengo lo aprendí de ti.",
+    "Ojalá la vida te devuelva todo lo que has dado. Yo voy a estar aquí para celebrarlo contigo.",
+    "Feliz cumpleaños. Te amo, mamá.",
   ],
 };

@@ -1,5 +1,5 @@
 const $ = (s, r = document) => r.querySelector(s);
-const app = $("#app"), LLAVE = "cumple-adriana-v2";
+const app = $("#app"), LLAVE = "cumple-adriana-v3";
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* ---------- estado ---------- */
@@ -8,6 +8,10 @@ const NUEVO = () => ({ retos: ceros(), abiertos: ceros(), reclamados: ceros(), r
 let E = NUEVO();
 try { E = { ...E, ...JSON.parse(localStorage.getItem(LLAVE) || "{}") }; } catch {}
 const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(E)); } catch {} };
+/* Retos que hay que pasar para abrir cada sobre. */
+const PRUEBAS = [["velas", "grabarse"], ["nombre", "llamada"], ["maraca", "estatua"], ["equilibrio"], ["mascarilla"]];
+const ganado = (i) => E.retos[i] >= PRUEBAS[i].length;
+const actual = (i) => Retos[PRUEBAS[i][Math.min(E.retos[i], PRUEBAS[i].length - 1)]];
 const libre = (i) => i === 0 || !!E.abiertos[i - 1];
 const todos = () => E.abiertos.every(Boolean);
 const regalo = (i) => {
@@ -71,7 +75,7 @@ function portada() {
   const n = E.abiertos.filter(Boolean).length, r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante] : null;
   const intro = todos() ? "Ya abriste los cinco sobres. Puedes volver a ver tus regalos cuando quieras."
     : n ? `Llevas ${n} de ${N}. Te ${N - n === 1 ? "queda un sobre" : `quedan ${N - n} sobres`} por abrir.`
-    : "Hay cinco sobres para ti, cada uno con un regalo. Para abrirlos tienes que superar un reto.";
+    : "Hay cinco sobres para ti, cada uno con un regalo. Para abrirlos tienes que superar los retos.";
   app.innerHTML = `<div class="portada">
     <header class="tapa">${trama()}
       <p class="fecha">${CUMPLE.fechaLarga}</p>
@@ -82,7 +86,7 @@ function portada() {
     </header>
     <ol class="pila">${TODOS.map((i) => {
       const abierto = E.abiertos[i], ok = libre(i);
-      const pie = abierto ? (E.reclamados[i] ? "Reclamado" : "Ver regalo") : !ok ? `Primero abre el sobre ${i}` : E.retos[i] ? "Listo para abrir" : NOMBRES_RETO[i];
+      const pie = abierto ? (E.reclamados[i] ? "Reclamado" : "Ver regalo") : !ok ? `Primero abre el sobre ${i}` : ganado(i) ? "Listo para abrir" : actual(i).nombre;
       return `<li><button type="button" class="sobre ${abierto ? "abierto" : ok ? "turno" : "cerrado"}" data-i="${i}" aria-label="Sobre ${i + 1}. ${pie}">
         ${abierto ? sobreAbierto(i) : sobreCerrado(i)}<span class="cinta">${pie}</span></button></li>`;
     }).join("")}
@@ -103,7 +107,7 @@ function portada() {
       Sonido.no(); b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
       return avisar(`Este se abre después del sobre ${i}.`);
     }
-    ir(E.abiertos[i] ? `#vale-${i + 1}` : E.retos[i] ? `#sobre-${i + 1}` : `#reto-${i + 1}`);
+    ir(E.abiertos[i] ? `#vale-${i + 1}` : ganado(i) ? `#sobre-${i + 1}` : `#reto-${i + 1}`);
   }));
   if ($("#reinicio")) $("#reinicio").onclick = () => {
     if (!confirm("Se borra el avance y los sobres se cierran otra vez. ¿Empezar de nuevo?")) return;
@@ -112,19 +116,22 @@ function portada() {
 }
 
 function reto(i) {
+  const R = actual(i), total = PRUEBAS[i].length, k = E.retos[i];
   app.innerHTML = `<section class="reto" style="--c:${TINTAS[i]}">${volver}
-    <p class="paso">Reto ${i + 1} de ${N}</p><h1 tabindex="-1">${NOMBRES_RETO[i]}</h1>
-    <div class="guia"><p class="ayuda">${Retos[i].ayuda}</p><p class="mensaje" aria-live="polite"></p></div><div class="zona z${i + 1}"></div></section>`;
+    <p class="paso">Sobre ${i + 1}${total > 1 ? `, reto ${k + 1} de ${total}` : ""}</p><h1 tabindex="-1">${R.nombre}</h1>
+    <div class="guia"><p class="ayuda">${R.ayuda}</p><p class="mensaje" aria-live="polite"></p></div><div class="zona z-${PRUEBAS[i][k]}"></div></section>`;
   const m = $(".mensaje");
   let hecho = false;
-  return Retos[i].iniciar($(".zona"), () => {
+  return R.iniciar($(".zona"), () => {
     if (hecho) return;
-    hecho = true; E.retos[i] = 1; guardar();
+    hecho = true; E.retos[i] = k + 1; guardar();
     Sonido.victoria(); Confeti.fiesta();
-    const d = document.createElement("div");
+    const ya = ganado(i), d = document.createElement("div");
     d.className = "logro";
-    d.innerHTML = `<div class="logro-c"><p class="logro-t">¡Reto superado!</p><p>El sobre ${i + 1} es tuyo.</p><a class="btn" href="#sobre-${i + 1}">Abrir el sobre ${i + 1}</a></div>`;
-    $(".reto").appendChild(d); $(".btn", d).focus();
+    d.innerHTML = `<div class="logro-c"><p class="logro-t">¡Reto superado!</p><p>${ya ? `El sobre ${i + 1} es tuyo.` : `Falta uno más para abrir el sobre ${i + 1}.`}</p>${ya ? `<a class="btn" href="#sobre-${i + 1}">Abrir el sobre ${i + 1}</a>` : `<button type="button" class="btn">Ir al siguiente reto</button>`}</div>`;
+    $(".reto").appendChild(d);
+    if (!ya) $(".btn", d).onclick = ver;
+    $(".btn", d).focus();
   }, (t) => { m.textContent = t; m.classList.remove("cambia"); void m.offsetWidth; m.classList.add("cambia"); });
 }
 
@@ -211,14 +218,14 @@ function vale(i) {
     <article class="vale"><p class="paso">Regalo ${i + 1} de ${N}</p><h1 tabindex="-1">${esc(r.titulo)}</h1>
       <p class="vale-d">${esc(r.detalle)}</p>
       ${r.datos ? `<dl>${r.datos.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}
-      <p class="firma">Para ${esc(CUMPLE.nombreCompleto)}<br>De ${esc(CUMPLE.de)}</p>
+      <p class="firma">Para ${esc(CUMPLE.nombreCompleto)}</p>
       <div class="sello ${rec ? "puesto" : ""}" ${rec ? "" : "hidden"}>Reclamado<small>${rec ? new Date(rec).toLocaleDateString("es-CO", { day: "numeric", month: "long" }) : ""}</small></div>
     </article>
     <div class="acciones">${
       rec
         ? `${(r.enlaces || []).map((l, k) => `<a class="${k ? "enlace" : "btn"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texto)}</a>`).join("")}
            <a class="${r.enlaces ? "enlace" : "btn"}" target="_blank" rel="noopener" href="${wa(`Reclamo mi regalo ${i + 1}: ${r.titulo}. Firma: ${CUMPLE.nombre}`)}">Avisarle a ${esc(CUMPLE.de)} por WhatsApp</a>
-           ${i < N - 1 ? (E.abiertos[i + 1] ? "" : `<a class="enlace" href="#${E.retos[i + 1] ? "sobre" : "reto"}-${i + 2}">Ir al reto ${i + 2}</a>`) : `<a class="enlace" href="#final">Leer la carta final</a>`}`
+           ${i < N - 1 ? (E.abiertos[i + 1] ? "" : `<a class="enlace" href="#${ganado(i + 1) ? "sobre" : "reto"}-${i + 2}">Ir al reto ${i + 2}</a>`) : `<a class="enlace" href="#final">Leer la carta final</a>`}`
         : `<button type="button" class="btn" id="reclamar">Reclamar regalo</button>`
     }</div></section>`;
   recien = false;
@@ -253,7 +260,7 @@ function cena() {
 function final() {
   const r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante].nombre : null;
   app.innerHTML = `<section class="final">${volver}<article class="vale carta-final"><h1 tabindex="-1">Feliz cumpleaños</h1>
-    ${CUMPLE.mensajeFinal.map((p) => `<p class="vale-d">${esc(p)}</p>`).join("")}<p class="firma">${esc(CUMPLE.de)}</p></article>
+    ${CUMPLE.mensajeFinal.map((p, k) => `<p class="vale-d" style="--k:${k}">${esc(p)}</p>`).join("")}</article>
     <div class="acciones"><button type="button" class="btn" id="cancion">Tocar el Feliz cumpleaños</button></div>
     <h2>Tus regalos</h2><ul class="lista">${TODOS.map((i) => `<li style="--c:${TINTAS[i]}"><a href="#vale-${i + 1}">${esc(regalo(i).titulo)}</a></li>`).join("")}
     <li style="--c:#FFE800"><a href="#cena">${r ? `Comida en ${esc(r)}` : "Elegir dónde vamos a comer"}</a></li></ul></section>`;
@@ -277,8 +284,8 @@ function ver() {
   limpiar = null;
   const [, v, n] = location.hash.match(/^#(reto|sobre|vale)-([1-9])$/) || [], i = n - 1;
   document.body.style.setProperty("--fondo", "");
-  if (v === "reto" && i < N && libre(i) && !E.abiertos[i]) limpiar = reto(i);
-  else if (v === "sobre" && libre(i) && E.retos[i] && !E.abiertos[i]) limpiar = sobre(i);
+  if (v === "reto" && i < N && libre(i) && !ganado(i) && !E.abiertos[i]) limpiar = reto(i);
+  else if (v === "sobre" && libre(i) && ganado(i) && !E.abiertos[i]) limpiar = sobre(i);
   else if (v === "vale" && E.abiertos[i]) vale(i);
   else if (location.hash === "#cena") cena();
   else if (location.hash === "#final" && todos()) limpiar = final();
@@ -288,11 +295,11 @@ function ver() {
   ver.ya = true;
 }
 addEventListener("hashchange", ver);
-addEventListener("pointerdown", () => Sonido.despertar());
-addEventListener("keydown", () => Sonido.despertar());
+// En celular, el audio solo se desbloquea al levantar el dedo, no al ponerlo.
+["pointerup", "touchend", "click", "keydown"].forEach((e) => addEventListener(e, () => Sonido.despertar(), { capture: true, passive: true }));
 
 const bs = $("#sonido");
 const pintarSonido = () => { Sonido.on = E.sonido; bs.textContent = `Sonido: ${E.sonido ? "sí" : "no"}`; bs.setAttribute("aria-pressed", E.sonido); };
-bs.onclick = () => { E.sonido = !E.sonido; guardar(); pintarSonido(); };
+bs.onclick = () => { E.sonido = !E.sonido; guardar(); pintarSonido(); if (E.sonido) { Sonido.despertar(); Sonido.chispa(); } };
 pintarSonido();
 ver();

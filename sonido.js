@@ -1,20 +1,44 @@
 /* Todo el sonido se sintetiza aquí: no hay archivos de audio. */
 const Sonido = (() => {
-  let ctx = null, master = null, on = true, ruidoBuf = null;
-  const listo = () => on && ctx && ctx.state === "running";
-  function despertar() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-      master = ctx.createGain();
-      master.gain.value = on ? 0.6 : 0;
-      master.connect(ctx.destination);
-      ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const d = ruidoBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  let ctx = null, master = null, on = true, ruidoBuf = null, mudo = null, pedido = 0, sono = false;
+  const VOL = 1.5;
+  const listo = () => on && ctx && (ctx.state === "running" || performance.now() - pedido < 1500);
+  /* iPhone: que suene aunque el interruptor esté en silencio. */
+  function canal(tipo) {
+    try { if (navigator.audioSession) { navigator.audioSession.type = tipo; return; } } catch {}
+    if (tipo !== "playback" || !/iPhone|iPad/.test(navigator.userAgent)) return;
+    if (!mudo) {
+      const n = 4000, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), t = (o, x) => [...x].forEach((c, k) => (b[o + k] = c.charCodeAt(0)));
+      t(0, "RIFF"); d.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+      d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); t(36, "data"); d.setUint32(40, n, true);
+      mudo = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+      mudo.loop = true; mudo.setAttribute("playsinline", "");
     }
-    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (mudo.paused) mudo.play().catch(() => {});
+  }
+  function crear() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = on ? VOL : 0;
+    const tope = ctx.createDynamicsCompressor(); // más volumen sin distorsión en parlantes chiquitos
+    tope.threshold.value = -14; tope.ratio.value = 8;
+    master.connect(tope).connect(ctx.destination);
+    ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = ruidoBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  /* Se llama desde un gesto real (levantar el dedo o hacer clic). */
+  function despertar() {
+    if (!ctx) { canal("playback"); crear(); }
+    if (!ctx) return;
+    if (ctx.state === "running") { sono = true; return; }
+    pedido = performance.now();
+    const c = ctx;
+    c.resume().catch(() => {});
+    // Tras una llamada el audio puede quedar trabado: se crea de nuevo en el próximo toque.
+    if (sono) setTimeout(() => { if (ctx === c && c.state !== "running" && document.visibilityState === "visible") { c.close().catch(() => {}); ctx = null; sono = false; } }, 2500);
   }
   function nota(f, cuando = 0, dur = 0.2, tipo = "triangle", vol = 0.25, hasta) {
     if (!listo()) return;
@@ -48,7 +72,8 @@ const Sonido = (() => {
   const api = {
     despertar,
     get on() { return on; },
-    set on(v) { on = v; if (master) master.gain.value = v ? 0.6 : 0; },
+    set on(v) { on = v; if (master) master.gain.value = v ? VOL : 0; },
+    microfono(si) { canal(si ? "play-and-record" : "playback"); },
     get ctx() { return ctx; },
     siguienteNota() {
       const [f] = CUMPLE_NOTAS[idx++ % CUMPLE_NOTAS.length];
@@ -72,6 +97,8 @@ const Sonido = (() => {
     papel() { for (let i = 0; i < 5; i++) ruido(i * 0.08, 0.05, 2600, 0.15); },
     sello() { nota(110, 0, 0.18, "sine", 0.6, 45); ruido(0, 0.06, 700, 0.5, "lowpass"); },
     maraca() { ruido(0, 0.07, 6500, 0.35); ruido(0.05, 0.04, 7500, 0.15); },
+    caida() { nota(520, 0, 0.5, "triangle", 0.3, 90); ruido(0.42, 0.12, 500, 0.4, "lowpass"); },
+    estatua() { nota(880, 0, 0.12, "square", 0.16); nota(440, 0.12, 0.3, "square", 0.16); },
     tic() { nota(900, 0, 0.03, "square", 0.06); },
     chispa() { [1047, 1319, 1568, 2093].forEach((f, i) => nota(f, i * 0.06, 0.3, "sine", 0.12)); },
     victoria() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * 0.1, 0.26, "triangle", 0.25)); },
@@ -80,12 +107,12 @@ const Sonido = (() => {
       const p = paso % 8, mel = [440, 0, 523.3, 587.3, 659.3, 0, 587.3, 523.3, 440, 0, 392, 440, 523.3, 0, 440, 0];
       ruido(0, p % 2 ? 0.04 : 0.12, 5200, p % 2 ? 0.1 : 0.2);
       if (p % 2) ruido(0.075, 0.04, 5200, 0.1);
-      if (p % 4 === 0) nota(98, 0, 0.22, "sine", 0.5, 60);
+      if (p % 4 === 0) nota(196, 0, 0.2, "sine", 0.5, 110);
       if (p % 4 === 2) nota(220, 0, 0.12, "sine", 0.35, 150);
-      const bajo = [110, 0, 164.8, 220, 98, 0, 146.8, 196][p];
+      const bajo = [220, 0, 329.6, 440, 196, 0, 293.7, 392][p];
       if (bajo) nota(bajo, 0, 0.24, "triangle", 0.3);
       const m = mel[paso % 16];
-      if (m) nota(m, 0, 0.2, "square", 0.06);
+      if (m) nota(m * 2, 0, 0.2, "square", 0.08);
     },
   };
   return api;

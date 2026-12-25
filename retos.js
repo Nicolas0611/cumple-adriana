@@ -1,9 +1,10 @@
 /* Cada reto recibe (zona, listo, mensaje) y devuelve una función de limpieza. */
-const Retos = [];
+const Retos = {};
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* 1. SOPLAR LAS VELAS ------------------------------------------------ */
-Retos[0] = {
+Retos.velas = {
+  nombre: "Sopla las velas",
   ayuda: "Acerca el celular a la boca y sopla fuerte. La página usa el micrófono solo para sentir el soplo: no graba nada.",
   iniciar(zona, listo, mensaje) {
     zona.innerHTML = `${torta()}<div class="acciones">
@@ -48,6 +49,7 @@ Retos[0] = {
     zona.querySelector("#mic").onclick = async (e) => {
       const b = e.currentTarget;
       b.disabled = true;
+      Sonido.microfono(true);
       try {
         const s = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -55,6 +57,7 @@ Retos[0] = {
         if (!vivo || activo === "dedo") { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
       } catch {
+        Sonido.microfono(false);
         if (vivo) conDedo("No hay permiso para el micrófono. Toca cada llama para apagarla.");
         return;
       }
@@ -94,14 +97,15 @@ Retos[0] = {
       activo = false;
       cancelAnimationFrame(raf);
       svg.style.setProperty("--viento", 0);
-      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; Sonido.microfono(false); }
     }
     return () => { vivo = false; parar(); timers.forEach(clearTimeout); };
   },
 };
 
 /* 2. REVENTAR EL NOMBRE ---------------------------------------------- */
-Retos[1] = {
+Retos.nombre = {
+  nombre: "Revienta tu nombre",
   ayuda: "Revienta las bombas en orden hasta escribir tu nombre.",
   iniciar(zona, listo, mensaje) {
     const letras = [...CUMPLE.nombre.toUpperCase()];
@@ -163,7 +167,8 @@ Retos[1] = {
 };
 
 /* 3. SACUDIR LA MARACA ----------------------------------------------- */
-Retos[2] = {
+Retos.maraca = {
+  nombre: "Sacude la maraca",
   ayuda: "Sacude el celular con ritmo hasta llenar la barra. Si paras, la barra baja.",
   iniciar(zona, listo, mensaje) {
     zona.innerHTML = `<div class="maracas"><button type="button" class="maraca izq" aria-label="Maraca izquierda">${maraca("#FF7A2F")}</button><button type="button" class="maraca der" aria-label="Maraca derecha">${maraca("#2FB86A")}</button></div>
@@ -223,165 +228,5 @@ Retos[2] = {
       else if (!fin && nivel > 0) { nivel = Math.max(0, nivel - 1.5); pintar(); }
     }, 165);
     return () => { window.removeEventListener("devicemotion", mover); clearInterval(reloj); clearTimeout(tFin); clearTimeout(aviso); };
-  },
-};
-
-/* 4. MANTENER EL EQUILIBRIO ------------------------------------------ */
-Retos[3] = {
-  ayuda: "Pon el celular acostado en la palma de la mano. Inclínalo para llevar la pelota al círculo y mantenerla ahí.",
-  iniciar(zona, listo, mensaje) {
-    zona.innerHTML = `${tapete()}<div class="barra" role="progressbar" aria-label="Equilibrio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${"<i></i>".repeat(20)}</div>
-      <div class="acciones"><button class="btn" id="empezar" type="button">Empezar</button></div>`;
-    const svg = zona.querySelector(".tapete"), pelota = zona.querySelector("#pelota"), giro = zona.querySelector("#giro"), meta = zona.querySelector("#meta");
-    const barra = zona.querySelector(".barra"), cubos = [...barra.children], META = 62, SEG = 7;
-    let x = 80, y = 85, vx = 0, vy = 0, mx = 160, my = 160, modo = null, base = null, inc = { x: 0, y: 0 }, dedo = null;
-    let tiempo = 0, t0 = 0, antes = 0, raf = 0, fin = false, dentro = false, tSensor = 0, tFin = 0, hito = 0;
-    const dibujar = () => {
-      pelota.setAttribute("transform", `translate(${x.toFixed(0)} ${y.toFixed(0)})`);
-      giro.setAttribute("transform", `rotate(${(x * 1.6).toFixed(0)})`);
-      meta.setAttribute("transform", `translate(${mx.toFixed(0)} ${my.toFixed(0)})`);
-    };
-    dibujar();
-    // Gravedad proyectada sobre la pantalla: funciona igual en iPhone y Android.
-    function inclinar(e) {
-      if (e.beta == null || e.gamma == null) return;
-      const b = (e.beta * Math.PI) / 180, g = (e.gamma * Math.PI) / 180;
-      const v = { x: Math.cos(b) * Math.sin(g), y: Math.sin(b) };
-      base ||= v;
-      inc = { x: v.x - base.x, y: v.y - base.y };
-      if (modo === "espera") { modo = "inclinar"; mensaje("Lleva la pelota al círculo."); }
-    }
-    function conDedo() {
-      if (modo === "dedo" || fin) return;
-      modo = "dedo";
-      zona.querySelector(".acciones").innerHTML = "";
-      mensaje("Arrastra la pelota y no la dejes salir del círculo.");
-    }
-    const pos = (e) => { const r = svg.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 320 }; };
-    svg.addEventListener("pointerdown", (e) => { if (modo !== "dedo") return; try { svg.setPointerCapture(e.pointerId); } catch {} dedo = pos(e); });
-    svg.addEventListener("pointermove", (e) => { if (dedo) dedo = pos(e); });
-    const soltar = () => (dedo = null);
-    svg.addEventListener("pointerup", soltar); svg.addEventListener("pointercancel", soltar);
-    zona.querySelector("#empezar").onclick = async () => {
-      zona.querySelector("#empezar").disabled = true;
-      try {
-        if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission)
-          await DeviceOrientationEvent.requestPermission(); // iPhone pregunta aquí
-      } catch {}
-      if (!zona.isConnected) return;
-      modo = "espera";
-      window.addEventListener("deviceorientation", inclinar);
-      zona.querySelector(".acciones").innerHTML = `<button class="enlace" id="condedo" type="button">Prefiero usar el dedo</button>`;
-      zona.querySelector("#condedo").onclick = conDedo;
-      tSensor = setTimeout(() => { if (modo === "espera") conDedo(); }, 1200);
-      raf = requestAnimationFrame(cuadro);
-    };
-    function cuadro(t) {
-      if (fin) return;
-      raf = requestAnimationFrame(cuadro);
-      if (!t0) { t0 = antes = t; return; }
-      if (t - antes < 1000 / 30) return;
-      const total = Math.min(0.3, (t - antes) / 1000), pasos = Math.ceil(total / 0.034);
-      antes = t;
-      for (let k = 0; k < pasos && !fin; k++) avanzar(total / pasos, (t - t0) / 1000);
-    }
-    // Pasos cortos y parejos: se mueve igual en un celular lento que en uno rápido.
-    function avanzar(dt, s) {
-      if (modo === "inclinar") {
-        vx += (inc.x * 900 + Math.sin(s * 0.9) * 22) * dt; vy += (inc.y * 900 + Math.cos(s * 0.7) * 22) * dt;
-        // Dentro del círculo la pelota se frena y tira un poco al centro.
-        if (dentro) { vx += (mx - x) * 5 * dt; vy += (my - y) * 5 * dt; }
-        const freno = 1 - (dentro ? 3.2 : 1.7) * dt;
-        vx *= freno; vy *= freno;
-      } else if (modo === "dedo") {
-        mx = 160 + Math.sin(s * 0.5) * 72; my = 160 + Math.sin(s * 0.7) * 62;
-        if (dedo) { vx = (dedo.x - x) * 9; vy = (dedo.y - y) * 9; } else { vx *= 0.9; vy *= 0.9; }
-      } else return;
-      x += vx * dt; y += vy * dt;
-      if (x < 41 || x > 273) { x = Math.max(41, Math.min(273, x)); vx *= -0.45; }
-      if (y < 41 || y > 273) { y = Math.max(41, Math.min(273, y)); vy *= -0.45; }
-      const ya = Math.hypot(x - mx, y - my) < META - 12;
-      if (ya !== dentro) { dentro = ya; svg.classList.toggle("dentro", ya); if (ya) Sonido.tic(); }
-      const antesT = Math.floor(tiempo);
-      tiempo = ya ? tiempo + dt : Math.max(0, tiempo - dt * 0.35);
-      if (ya && Math.floor(tiempo) > antesT) Sonido.siguienteNota();
-      if (hito < 1 && tiempo > SEG * 0.35) { hito = 1; mensaje("¡Eso! Respira y sostén."); }
-      if (hito < 2 && tiempo > SEG * 0.7) { hito = 2; mensaje("¡Ya casi, no te muevas!"); }
-      const n = Math.round((tiempo / SEG) * 20);
-      cubos.forEach((c, k) => c.classList.toggle("llena", k < n));
-      barra.setAttribute("aria-valuenow", Math.min(100, n * 5));
-      dibujar();
-      if (tiempo >= SEG) { fin = true; mensaje("¡Qué equilibrio!"); tFin = setTimeout(listo, 800); }
-    }
-    return () => { fin = true; cancelAnimationFrame(raf); clearTimeout(tSensor); clearTimeout(tFin); window.removeEventListener("deviceorientation", inclinar); };
-  },
-};
-
-/* 5. QUITARSE LA MASCARILLA ------------------------------------------ */
-Retos[4] = {
-  ayuda: "Primero toca los pepinos. Después pasa el dedo por toda la cara hasta que quede limpia.",
-  iniciar(zona, listo, mensaje) {
-    zona.innerHTML = `<div class="cara">${cara()}<canvas width="640" height="760" aria-label="Mascarilla: pasa el dedo para quitarla" role="img"></canvas>
-      <button type="button" class="pepino p1" aria-label="Quitar pepino izquierdo">${pepino()}</button>
-      <button type="button" class="pepino p2" aria-label="Quitar pepino derecho">${pepino()}</button></div>
-      <div class="acciones"><button class="enlace" id="lavar" type="button">Lavarla con agua</button></div>`;
-    const caja = zona.querySelector(".cara"), cv = zona.querySelector("canvas"), g = cv.getContext("2d", { willReadFrequently: true });
-    let pepinos = 2, fin = false, prev = null, tFin = 0, frase = 0, cuenta = 0;
-    const contorno = new Path2D("M160 122c50 0 82 24 82 76 0 62-36 106-82 106s-82-44-82-106c0-52 32-76 82-76Z");
-    g.scale(2, 2);
-    g.save(); g.clip(contorno);
-    g.fillStyle = "#7DCB9B"; g.fillRect(0, 0, 320, 380);
-    let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let k = 0; k < 260; k++) {
-      g.fillStyle = k % 3 ? "#4FA574" : "#B9E8C6";
-      g.beginPath(); g.arc(70 + r() * 180, 110 + r() * 200, 1 + r() * 2.6, 0, 7); g.fill();
-    }
-    g.strokeStyle = "#4FA574"; g.lineWidth = 2.5; g.lineCap = "round";
-    for (let k = 0; k < 14; k++) { const x = 90 + r() * 130, y = 135 + r() * 150; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 8, x + 28, y); g.stroke(); }
-    g.restore();
-    g.strokeStyle = TINTA; g.lineWidth = 2.5; g.stroke(contorno);
-    g.globalCompositeOperation = "destination-out";
-    g.beginPath(); g.ellipse(160, 268, 40, 20, 0, 0, 7); g.fill();
-    const puntos = () => {
-      const d = g.getImageData(0, 0, 640, 760).data; let n = 0;
-      for (let y = 6; y < 760; y += 12) for (let x = 6; x < 640; x += 12) if (d[(y * 640 + x) * 4 + 3] > 40) n++;
-      return n;
-    };
-    const total = puntos();
-    function revisar() {
-      const limpio = 1 - puntos() / total;
-      if (frase < 1 && limpio > 0.35) { frase = 1; mensaje("Mira cómo va quedando."); }
-      if (limpio > 0.86 && !pepinos) terminar();
-      else if (limpio > 0.86) mensaje("Ahora quita los pepinos.");
-    }
-    function terminar() {
-      if (fin) return;
-      fin = true;
-      g.clearRect(0, 0, 320, 380); cv.style.display = "none";
-      caja.classList.add("radiante");
-      Sonido.chispa();
-      mensaje("¡Radiante!");
-      tFin = setTimeout(listo, 1500);
-    }
-    function quitar(b) {
-      if (b.classList.contains("fuera")) return;
-      b.classList.add("fuera"); b.disabled = true; Sonido.pop();
-      if (--pepinos === 0) { caja.classList.add("despierta"); mensaje("Ahora pasa el dedo por la cara."); revisar(); }
-    }
-    zona.querySelectorAll(".pepino").forEach((b) => (b.onclick = () => quitar(b)));
-    zona.querySelector("#lavar").onclick = () => { zona.querySelectorAll(".pepino").forEach(quitar); terminar(); };
-    const pos = (e) => { const b = cv.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * 320, ((e.clientY - b.top) / b.height) * 380]; };
-    function borrar(e) {
-      const [x, y] = pos(e);
-      g.lineWidth = 46; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
-      g.beginPath(); g.moveTo(...(prev || [x, y])); g.lineTo(x + 0.01, y); g.stroke();
-      prev = [x, y];
-      if (++cuenta % 6 === 0) { Sonido.rasgar(); revisar(); }
-    }
-    cv.addEventListener("pointerdown", (e) => { try { cv.setPointerCapture(e.pointerId); } catch {} prev = null; borrar(e); });
-    cv.addEventListener("pointermove", (e) => prev && borrar(e));
-    const soltar = () => { if (prev) { prev = null; if (!fin) revisar(); } };
-    cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
-    return () => clearTimeout(tFin);
   },
 };
