@@ -62,6 +62,19 @@ let limpiar = null;
 const ir = (h) => { if (location.hash === h) ver(); else location.hash = h; };
 const volver = `<a class="volver" href="#">Volver a los sobres</a>`;
 
+/* Cada celular trae letras de distinto ancho (las de Android son más anchas que las del
+   iPhone). Lo marcado con data-ajusta se mide y se achica hasta que quepa en una línea. */
+function ajustar() {
+  app.querySelectorAll("[data-ajusta]").forEach((el) => {
+    el.style.fontSize = "";
+    const cabe = el.closest("h1").clientWidth;
+    for (let k = 0; k < 4 && el.offsetWidth > cabe; k++)
+      el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * cabe / el.offsetWidth * 10 - 1) / 10 + "px";
+  });
+}
+addEventListener("resize", ajustar);
+document.fonts?.ready.then(ajustar);
+
 function portada() {
   const n = E.abiertos.filter(Boolean).length, r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante] : null;
   const intro = todos() ? "Ya abriste los cinco sobres. Puedes volver a leer las pistas cuando quieras."
@@ -70,8 +83,8 @@ function portada() {
   app.innerHTML = `<div class="portada">
     <header class="tapa">${trama()}
       <p class="fecha">${CUMPLE.fechaLarga}</p>
-      <h1 tabindex="-1"><span class="feliz">Feliz cumpleaños,</span>
-      <button type="button" class="nombre" id="nombre" aria-label="${CUMPLE.nombre}. Toca para que suene una nota">${CUMPLE.nombre}</button></h1>
+      <h1 tabindex="-1"><span class="feliz" data-ajusta>${CUMPLE.saludo},</span>
+      <button type="button" class="nombre" id="nombre" data-ajusta aria-label="${CUMPLE.nombre}. Toca para que suene una nota">${CUMPLE.nombre}</button></h1>
       <p class="intro">${intro}</p>
       ${todos() ? `<a class="btn" href="#final">Ver la carta y el video</a>` : ""}
     </header>
@@ -246,7 +259,7 @@ function cena() {
 
 function final() {
   const r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante].nombre : null;
-  app.innerHTML = `<section class="final">${volver}<article class="vale carta-final"><h1 tabindex="-1">Feliz cumpleaños</h1>
+  app.innerHTML = `<section class="final">${volver}<article class="vale carta-final"><h1 tabindex="-1">${CUMPLE.saludo}</h1>
     ${CUMPLE.mensajeFinal.map((p, k) => `<p class="vale-d" style="--k:${k}">${esc(p)}</p>`).join("")}</article>
     <h2>Un video para ti</h2>
     <div class="foto"><video id="video" src="mama.mp4?v=2" poster="mama.jpg" width="720" height="1280" preload="metadata" playsinline aria-label="Fotos de ${esc(CUMPLE.nombre)} con música"></video></div>
@@ -293,6 +306,7 @@ function ver() {
   else if (location.hash === "#cena") cena();
   else if (location.hash === "#final" && todos()) limpiar = final();
   else { if (location.hash) history.replaceState(null, "", location.pathname + location.search); portada(); }
+  ajustar();
   scrollTo(0, 0);
   if (ver.ya) $("h1")?.focus({ preventScroll: true });
   ver.ya = true;

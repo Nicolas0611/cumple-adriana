@@ -34,8 +34,8 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .tapa .trama{position:absolute;width:min(74vw,350px);right:max(-21vw,-100px);top:-12px;z-index:-1}
 .fecha{font:700 15px var(--cour);margin-bottom:44px}
 .portada h1{letter-spacing:0;line-height:1}
-.feliz{display:block;font:700 clamp(25px,7.4vw,40px)/1 var(--helv);letter-spacing:-.03em}
-.nombre{display:block;font:italic 700 clamp(76px,28.5vw,136px)/.95 var(--times);letter-spacing:-.045em;text-shadow:5px 0 #FF006E,-4px 2px #00FFCC;transform:rotate(-4deg);transform-origin:0 50%;margin:6px 0 18px -4px;animation:hierve 1.1s steps(1) infinite;touch-action:manipulation}
+.feliz{display:block;width:max-content;white-space:nowrap;font:700 clamp(22px,8vw,42px)/1 var(--helv);letter-spacing:-.03em}
+.nombre{display:block;width:max-content;white-space:nowrap;font:italic 700 clamp(76px,28.5vw,136px)/.95 var(--times);letter-spacing:-.045em;text-shadow:5px 0 #FF006E,-4px 2px #00FFCC;transform:rotate(-4deg);transform-origin:0 50%;margin:11px 0 18px -4px;animation:hierve 1.1s steps(1) infinite;touch-action:manipulation}
 .nombre.salta{animation:salta .4s steps(4),hierve 1.1s steps(1) .4s infinite}
 @keyframes hierve{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-3.2deg) translate(1px,1px)}}
 @keyframes salta{50%{transform:rotate(3deg) scale(1.07)}}
@@ -98,7 +98,7 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .bomba.mal svg{animation:no .36s steps(6)}
 
 .maracas{display:flex;justify-content:center;gap:8px}
-.maraca{width:min(38vw,150px);touch-action:manipulation;transform-origin:50% 90%}
+.maraca{width:min(34vw,150px);touch-action:manipulation;transform-origin:50% 90%}
 .maraca svg{display:block;width:100%;max-height:34dvh;pointer-events:none}
 .izq{transform:rotate(-14deg)}.der{transform:rotate(14deg)}
 .izq.golpe{animation:gi .22s steps(3)}.der.golpe{animation:gd .22s steps(3)}
@@ -181,10 +181,10 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .mesa{margin-top:12px}
 .z-mascarilla .rondas{margin-top:8px}
 .z-mascarilla .acciones{margin-top:8px}
-.pepinos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,calc((100dvh - 360px)*.84));min-width:250px;margin:0 auto}
+.pepinos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,calc((100dvh - 360px)*.84));min-width:min(100%,250px);margin:0 auto}
 .pepinos svg{display:block;width:100%}
 .bien{outline:5px solid #FF48B0;border-radius:50%}
-.cuarto{position:relative;width:min(100%,360px,calc((100dvh - 350px)*.94));min-width:250px;margin:0 auto;aspect-ratio:1/1.06;border:2.5px solid var(--tinta);background:#FFE800;overflow:hidden}
+.cuarto{position:relative;width:min(100%,360px,calc((100dvh - 350px)*.94));min-width:min(100%,250px);margin:0 auto;aspect-ratio:1/1.06;border:2.5px solid var(--tinta);background:#FFE800;overflow:hidden}
 .ventana{position:absolute;right:5%;top:5%;width:40%;height:33%;border:3px solid var(--tinta);background:#9FD0FF;z-index:3}
 .noche{background:#5A6FB8}.noche .ventana{background:#1B2350}
 .sol{position:absolute;left:28%;top:18%;width:44%;aspect-ratio:1;border-radius:50%;background:#FF7A2F;border:3px solid var(--tinta)}
@@ -210,6 +210,7 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .vale::before{content:"";position:absolute;inset:0;background:var(--c,#FF48B0);transform:translate(9px,10px);z-index:-2}
 .vale::after{content:"";position:absolute;inset:0;background:var(--hoja);border:2.5px solid var(--tinta);z-index:-1}
 .vista-vale,.final{isolation:isolate}
+.carta-final h1{font-size:clamp(28px,10.4vw,58px)}
 .vale h1{margin-bottom:16px;text-shadow:var(--errata)}
 .vale-d{font-size:20px;line-height:1.42;margin-bottom:14px}
 .clave{font:italic 700 clamp(29px,8.4vw,40px)/1.1 var(--times);background:var(--amarillo);padding:14px 16px;margin:20px 0;transform:rotate(1deg);text-wrap:balance}

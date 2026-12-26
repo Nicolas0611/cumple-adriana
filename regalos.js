@@ -3,6 +3,7 @@
    Cambia los textos entre comillas y vuelve a publicar.
    ============================================================ */
 window.CUMPLE = {
+  saludo: "Feliz No Cumpleaños",
   nombre: "Adriana",
   nombreCompleto: "Adriana Chauta",
   fechaLarga: "26 de diciembre de 2026",
@@ -36,6 +37,6 @@ window.CUMPLE = {
     "Tú siempre estás pendiente de todos. Por eso estos regalos son solo para ti: para que te consientas, para que descanses y para que te mires al espejo y veas lo que veo yo, una mujer hermosa, fuerte y llena de luz.",
     "Gracias por tu amor, por tu paciencia y por estar ahí hasta en los días difíciles. Mucho de lo bueno que tengo lo aprendí de ti.",
     "Ojalá la vida te devuelva todo lo que has dado. Yo voy a estar aquí para celebrarlo contigo.",
-    "Feliz cumpleaños. Te amo, mamá.",
+    "Feliz No Cumpleaños. Te amo, mamá.",
   ],
 };
