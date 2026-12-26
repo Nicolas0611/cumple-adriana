@@ -3,26 +3,17 @@ const app = $("#app"), LLAVE = "cumple-adriana-v3";
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* ---------- estado ---------- */
-const N = CUMPLE.regalos.length, TODOS = CUMPLE.regalos.map((_, i) => i), ceros = () => TODOS.map(() => 0);
+const N = CUMPLE.pistas.length, TODOS = CUMPLE.pistas.map((_, i) => i), ceros = () => TODOS.map(() => 0);
 const NUEVO = () => ({ retos: ceros(), abiertos: ceros(), reclamados: ceros(), restaurante: null, sonido: true });
 let E = NUEVO();
 try { E = { ...E, ...JSON.parse(localStorage.getItem(LLAVE) || "{}") }; } catch {}
 const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(E)); } catch {} };
 /* Retos que hay que pasar para abrir cada sobre. */
-const PRUEBAS = [["velas", "grabarse"], ["nombre", "llamada"], ["maraca", "estatua"], ["equilibrio"], ["mascarilla"]];
+const PRUEBAS = [["velas", "ahorcado"], ["nombre", "llamada"], ["maraca", "estatua"], ["equilibrio"], ["mascarilla"]];
 const ganado = (i) => E.retos[i] >= PRUEBAS[i].length;
 const actual = (i) => Retos[PRUEBAS[i][Math.min(E.retos[i], PRUEBAS[i].length - 1)]];
 const libre = (i) => i === 0 || !!E.abiertos[i - 1];
 const todos = () => E.abiertos.every(Boolean);
-const regalo = (i) => {
-  const r = CUMPLE.regalos[i];
-  return {
-    ...r,
-    titulo: r.titulo || "Regalo sorpresa",
-    detalle: r.detalle || (r.titulo ? "" : `Este vale se cambia por un regalo de verdad. Muéstraselo a ${CUMPLE.de} para que te lo entregue.`),
-  };
-};
-const wa = (t) => "https://wa.me/?text=" + encodeURIComponent(t);
 
 /* ---------- confeti de perforadora, a 12 cuadros por segundo ---------- */
 const Confeti = (() => {
@@ -73,9 +64,9 @@ const volver = `<a class="volver" href="#">Volver a los sobres</a>`;
 
 function portada() {
   const n = E.abiertos.filter(Boolean).length, r = E.restaurante != null ? CUMPLE.restaurantes[E.restaurante] : null;
-  const intro = todos() ? "Ya abriste los cinco sobres. Puedes volver a ver tus regalos cuando quieras."
+  const intro = todos() ? "Ya abriste los cinco sobres. Puedes volver a leer las pistas cuando quieras."
     : n ? `Llevas ${n} de ${N}. Te ${N - n === 1 ? "queda un sobre" : `quedan ${N - n} sobres`} por abrir.`
-    : "Hay cinco sobres para ti, cada uno con un regalo. Para abrirlos tienes que superar los retos.";
+    : "Hay cinco sobres para ti. Cada uno guarda la pista de un regalo escondido, y para abrirlos tienes que superar los retos.";
   app.innerHTML = `<div class="portada">
     <header class="tapa">${trama()}
       <p class="fecha">${CUMPLE.fechaLarga}</p>
@@ -86,7 +77,7 @@ function portada() {
     </header>
     <ol class="pila">${TODOS.map((i) => {
       const abierto = E.abiertos[i], ok = libre(i);
-      const pie = abierto ? (E.reclamados[i] ? "Reclamado" : "Ver regalo") : !ok ? `Primero abre el sobre ${i}` : ganado(i) ? "Listo para abrir" : actual(i).nombre;
+      const pie = abierto ? (E.reclamados[i] ? "Encontrado" : "Ver la pista") : !ok ? `Primero abre el sobre ${i}` : ganado(i) ? "Listo para abrir" : actual(i).nombre;
       return `<li><button type="button" class="sobre ${abierto ? "abierto" : ok ? "turno" : "cerrado"}" data-i="${i}" aria-label="Sobre ${i + 1}. ${pie}">
         ${abierto ? sobreAbierto(i) : sobreCerrado(i)}<span class="cinta">${pie}</span></button></li>`;
     }).join("")}
@@ -145,7 +136,7 @@ function sobre(i) {
       <g id="arte">${arteSobre(i)}</g></defs>
       <rect y="30" width="360" height="208" fill="${SOMBRAS[i]}"/>
       <g id="carta"><rect x="20" y="44" width="320" height="186" fill="${PAPEL}" stroke="${TINTA}" stroke-width="1.6"/>
-        <text x="42" y="92" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="42" fill="${TINTA}">Regalo ${i + 1}</text></g>
+        <text x="42" y="92" font-family="Times New Roman,Times,serif" font-weight="700" font-style="italic" font-size="42" fill="${TINTA}">Pista ${i + 1}</text></g>
       <g clip-path="url(#cf)"><use href="#arte"/></g>
       <g id="der"><g clip-path="url(#cd)"><use href="#arte"/></g></g>
       <g id="izq"><g clip-path="url(#ci)"><use href="#arte"/></g></g>
@@ -213,28 +204,24 @@ function sobre(i) {
 
 let recien = false;
 function vale(i) {
-  const r = regalo(i), rec = E.reclamados[i];
+  const rec = E.reclamados[i];
+  const sigue = i === N - 1 ? `<a class="btn" href="#final">Ver la carta y el video</a>`
+    : E.abiertos[i + 1] ? "" : `<a class="btn" href="#${ganado(i + 1) ? "sobre" : "reto"}-${i + 2}">Ir al ${ganado(i + 1) ? "sobre" : "reto"} ${i + 2}</a>`;
   app.innerHTML = `<section class="vista-vale ${recien ? "llega" : ""}" style="--c:${TINTAS[i]}">${volver}
-    <article class="vale"><p class="paso">Regalo ${i + 1} de ${N}</p><h1 tabindex="-1">${esc(r.titulo)}</h1>
-      <p class="vale-d">${esc(r.detalle)}</p>
-      ${r.datos ? `<dl>${r.datos.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}
+    <article class="vale"><p class="paso">Regalo ${i + 1} de ${N}</p><h1 tabindex="-1">¿Dónde está?</h1>
+      <p class="clave">${esc(CUMPLE.pistas[i])}</p>
+      <p class="vale-d">${rec ? "¡Ese regalo ya es tuyo!" : "Ve a buscarlo y vuelve cuando lo tengas en las manos."}</p>
       <p class="firma">Para ${esc(CUMPLE.nombreCompleto)}</p>
-      <div class="sello ${rec ? "puesto" : ""}" ${rec ? "" : "hidden"}>Reclamado<small>${rec ? new Date(rec).toLocaleDateString("es-CO", { day: "numeric", month: "long" }) : ""}</small></div>
+      <div class="sello ${rec ? "puesto" : ""}" ${rec ? "" : "hidden"}>Encontrado<small>${rec ? new Date(rec).toLocaleDateString("es-CO", { day: "numeric", month: "long" }) : ""}</small></div>
     </article>
-    <div class="acciones">${
-      rec
-        ? `${(r.enlaces || []).map((l, k) => `<a class="${k ? "enlace" : "btn"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texto)}</a>`).join("")}
-           <a class="${r.enlaces ? "enlace" : "btn"}" target="_blank" rel="noopener" href="${wa(`Reclamo mi regalo ${i + 1}: ${r.titulo}. Firma: ${CUMPLE.nombre}`)}">Avisarle a ${esc(CUMPLE.de)} por WhatsApp</a>
-           ${i < N - 1 ? (E.abiertos[i + 1] ? "" : `<a class="enlace" href="#${ganado(i + 1) ? "sobre" : "reto"}-${i + 2}">Ir al reto ${i + 2}</a>`) : `<a class="enlace" href="#final">Ver la carta y el video</a>`}`
-        : `<button type="button" class="btn" id="reclamar">Reclamar regalo</button>`
-    }</div></section>`;
+    <div class="acciones">${rec ? sigue : `<button type="button" class="btn" id="reclamar">¡Ya lo encontré!</button>`}</div></section>`;
   recien = false;
   if (!rec) $("#reclamar").onclick = () => {
     E.reclamados[i] = Date.now(); guardar();
     vale(i);
     $(".sello").classList.add("cae");
     setTimeout(() => { Sonido.sello(); $(".vale")?.classList.add("golpeado"); }, 160);
-    $(".vista-vale .acciones .btn").focus({ preventScroll: true });
+    $(".vista-vale .acciones .btn")?.focus({ preventScroll: true });
   };
 }
 
@@ -247,7 +234,7 @@ function cena() {
   function mostrar() {
     if (E.restaurante == null) return;
     const r = R[E.restaurante];
-    $("#elegido").innerHTML = `<p>¡Nos vamos para <b>${esc(r.nombre)}</b>!</p><a class="btn" target="_blank" rel="noopener" href="${wa(`Quiero ir a comer a ${r.nombre}. ¿Haces la reserva?`)}">Decirle a ${esc(CUMPLE.de)} por WhatsApp</a>`;
+    $("#elegido").innerHTML = `<p>¡Nos vamos para <b>${esc(r.nombre)}</b>!</p>`;
   }
   app.querySelectorAll("[name=rest]").forEach((x) => (x.onchange = () => {
     E.restaurante = +x.value; guardar(); mostrar(); Sonido.victoria();
@@ -265,7 +252,7 @@ function final() {
     <div class="foto"><video id="video" src="mama.mp4" poster="mama.jpg" width="720" height="1280" preload="metadata" playsinline aria-label="Fotos de ${esc(CUMPLE.nombre)} con música"></video></div>
     <div class="acciones"><button type="button" class="btn" id="verlo">Ver el video</button></div>
     <div class="acciones"><button type="button" class="btn" id="cancion">Tocar el Feliz cumpleaños</button></div>
-    <h2>Tus regalos</h2><ul class="lista">${TODOS.map((i) => `<li style="--c:${TINTAS[i]}"><a href="#vale-${i + 1}">${esc(regalo(i).titulo)}</a></li>`).join("")}
+    <h2>Tus pistas</h2><ul class="lista">${TODOS.map((i) => `<li style="--c:${TINTAS[i]}"><a href="#vale-${i + 1}">${i + 1}. ${esc(CUMPLE.pistas[i])}</a></li>`).join("")}
     <li style="--c:#FFE800"><a href="#cena">${r ? `Comida en ${esc(r)}` : "Elegir dónde vamos a comer"}</a></li></ul></section>`;
   Confeti.fiesta();
   const ts = [], v = $("#video"), bv = $("#verlo");

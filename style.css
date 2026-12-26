@@ -133,21 +133,37 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .rafaga{animation:no .36s steps(5)}
 .nota{text-align:center;font-size:17px}
 
-/* grabarse */
-.frase{font:italic 700 clamp(27px,8vw,36px)/1.08 var(--times);margin:18px 0;padding:20px 18px;background:var(--hoja);border:2.5px solid var(--tinta);transform:rotate(-1.2deg)}
-.zona:has(.camara:not([hidden])) .frase{font-size:22px;padding:10px 14px;margin:10px 0}
-.camara{position:relative;width:min(100%,300px,calc(100dvh - 450px));min-width:200px;margin:0 auto;aspect-ratio:1;border:2.5px solid var(--tinta);background:var(--tinta);transform:rotate(1deg)}
-.camara video{display:block;width:100%;height:100%;object-fit:cover}
-.espejo video{transform:scaleX(-1)}
-.grabando{outline:6px solid #FF3D5A}
-.cuenta{position:absolute;inset:0;display:grid;place-items:center;font:italic 700 140px/1 var(--times);color:var(--amarillo)}
-.oculto{position:absolute;opacity:0;width:1px;height:1px}
+/* ahorcado */
+.horca{display:flex;align-items:center;justify-content:center;gap:14px}
+.horca svg{display:block;height:clamp(118px,calc(100dvh - 540px),230px);flex:none;overflow:visible}
+.muneco>*,.mal-va{visibility:hidden}
+:is([data-malas="1"],[data-malas="2"],[data-malas="3"],[data-malas="4"],[data-malas="5"],[data-malas="6"]) .m1,
+:is([data-malas="2"],[data-malas="3"],[data-malas="4"],[data-malas="5"],[data-malas="6"]) .m2,
+:is([data-malas="3"],[data-malas="4"],[data-malas="5"],[data-malas="6"]) .m3,
+:is([data-malas="4"],[data-malas="5"],[data-malas="6"]) .m4,
+:is([data-malas="5"],[data-malas="6"]) .m5,[data-malas="6"] .m6,[data-malas="6"] .mal-va{visibility:visible}
+[data-malas="6"] .bien-va{visibility:hidden}
+[data-malas="6"] .muneco{transform-origin:132px 14px;animation:mece .8s steps(4) infinite alternate}
+@keyframes mece{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.libre .palo{visibility:hidden}
+.libre .muneco>:not(.cuelga){visibility:visible}.libre .muneco .cuelga{visibility:hidden}
+.libre .muneco{animation:brinca .5s steps(4) infinite alternate}
+@keyframes brinca{from{transform:translate(-30px,20px)}to{transform:translate(-30px,-14px)}}
+.papelito{flex:0 1 170px;background:var(--hoja);border:2.5px solid var(--tinta);padding:12px;font-size:17px;line-height:1.3;transform:rotate(2deg)}
+.papelito b{display:block;font:italic 700 24px/1 var(--times);margin-bottom:5px}
+.palabras{margin:12px 0}
+.palabras div{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.palabras span{width:min(10%,42px);height:38px;border-bottom:4px solid var(--tinta);text-align:center;font:700 30px/36px var(--times)}
+.palabras .hecha{background:var(--amarillo);transform:rotate(-3deg);animation:cambia .25s steps(3)}
+.palabras .hecha:nth-child(even){transform:rotate(3deg)}
+.lista-ya .hecha{background:var(--rosa);animation:llama .8s steps(1) infinite}
+.teclas{display:grid;grid-template-columns:repeat(9,1fr);gap:6px 4px}
+.teclas button{height:48px;background:var(--hoja);border:2px solid var(--tinta);font:700 20px/1 var(--helv);touch-action:manipulation}
+.teclas .si{background:var(--amarillo)}
+.teclas .no-esta{background:none;border-color:transparent;opacity:.4;text-decoration:line-through;text-decoration-thickness:3px}
 
-/* pilatuna */
-.pilatunas{display:grid;gap:14px;margin-top:16px}
-.pilatuna,.libreto{display:block;width:100%;text-align:left;background:var(--hoja);border:2.5px solid var(--tinta);padding:16px}
-.pilatuna:nth-child(odd){transform:rotate(-.8deg)}.pilatuna:nth-child(even){transform:rotate(.8deg)}
-.pilatuna b,.libreto b{display:block;font:italic 700 28px/1.05 var(--times);margin-bottom:6px}
+/* llamada */
+.libreto{display:block;width:100%;text-align:left;background:var(--hoja);border:2.5px solid var(--tinta);padding:18px}
 .libreto{margin-top:18px;transform:rotate(-1deg);font-size:21px}
 .libreto .nota{text-align:left;margin-top:12px;padding-top:12px;border-top:2px dashed var(--tinta)}
 
@@ -196,8 +212,7 @@ h1{outline:none;font:italic 700 clamp(40px,11.5vw,64px)/.98 var(--times);letter-
 .vista-vale,.final{isolation:isolate}
 .vale h1{margin-bottom:16px;text-shadow:var(--errata)}
 .vale-d{font-size:20px;line-height:1.42;margin-bottom:14px}
-.vale dl{border-top:2px dashed var(--tinta);padding-top:14px;margin:18px 0 0}
-.vale dt{font:700 15px var(--cour)}.vale dd{margin-bottom:10px}
+.clave{font:italic 700 clamp(29px,8.4vw,40px)/1.1 var(--times);background:var(--amarillo);padding:14px 16px;margin:20px 0;transform:rotate(1deg);text-wrap:balance}
 .firma{font:700 16px/1.5 var(--cour);margin-top:22px}
 .llega .vale{animation:llega .5s steps(6)}
 @keyframes llega{from{transform:translateY(60vh) rotate(9deg)}}

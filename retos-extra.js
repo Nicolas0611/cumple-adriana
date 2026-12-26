@@ -1,108 +1,63 @@
-/* Retos de la vida real (grabarse, llamar, bailar) y los dos más difíciles. */
+/* Ahorcado, llamada, baile y los dos retos más difíciles. */
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* GRABARSE DICIENDO UNA FRASE ---------------------------------------- */
-Retos.grabarse = {
-  nombre: "Dilo frente a la cámara",
-  ayuda: "Grábate diciendo esta frase con todo el drama de una novela. El video no se sube a ninguna parte.",
+/* AHORCADO ------------------------------------------------------------ */
+Retos.ahorcado = {
+  nombre: "El ahorcado",
+  ayuda: "Adivina la frase letra por letra. Con seis errores, el muñeco queda colgado.",
   iniciar(zona, listo, mensaje) {
-    const frases = CUMPLE.frases;
-    let f = 0, stream = null, rec = null, url = null, vivo = true, reloj = 0, blob = null;
-    zona.innerHTML = `<blockquote class="frase"></blockquote>
-      <div class="camara" hidden><video playsinline muted></video><b class="cuenta" hidden></b></div>
-      <div class="acciones"></div>`;
-    const frase = zona.querySelector(".frase"), caja = zona.querySelector(".camara"), v = zona.querySelector("video"), cuenta = zona.querySelector(".cuenta"), acc = zona.querySelector(".acciones");
-    const pintarFrase = () => (frase.textContent = `“${frases[f]}”`);
-    pintarFrase();
-    const apagar = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; v.srcObject = null; Sonido.microfono(false); };
-    function inicio() {
-      caja.hidden = true;
-      acc.innerHTML = `<button class="btn" id="prender" type="button">Prender la cámara</button><button class="enlace" id="otra" type="button">Quiero otra frase</button>`;
-      acc.querySelector("#otra").onclick = () => { f = (f + 1) % frases.length; pintarFrase(); Sonido.tic(); };
-      acc.querySelector("#prender").onclick = prender;
-    }
-    async function prender(e) {
-      e.currentTarget.disabled = true;
-      if (!window.MediaRecorder || !navigator.mediaDevices) return conCelular();
-      Sonido.microfono(true);
-      let s;
-      try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 720 } }, audio: true }); }
-      catch { Sonido.microfono(false); if (vivo) conCelular(); return; }
-      if (!vivo) { s.getTracks().forEach((t) => t.stop()); return; }
-      stream = s;
-      caja.hidden = false; caja.classList.add("espejo");
-      v.controls = false; v.muted = true; v.removeAttribute("src"); v.srcObject = stream; v.play().catch(() => {});
-      mensaje("Ensaya la cara. Cuando quieras, graba.");
-      acc.innerHTML = `<button class="btn" id="grabar" type="button">Grabar</button>`;
-      acc.querySelector("#grabar").onclick = grabar;
-    }
-    async function grabar(e) {
-      e.currentTarget.disabled = true;
-      for (const n of [3, 2, 1]) { cuenta.hidden = false; cuenta.textContent = n; await espera(700); if (!vivo) return; }
-      cuenta.hidden = true;
-      const tipo = ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
-      const partes = [];
-      try { rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined); rec.start(); }
-      catch { apagar(); return conCelular(); }
-      rec.ondataavailable = (x) => x.data.size && partes.push(x.data);
-      rec.onstop = () => { clearInterval(reloj); if (vivo) { const t = (rec.mimeType || "video/mp4").split(";")[0]; apagar(); mostrar(new Blob(partes, { type: t })); } };
-      caja.classList.add("grabando");
-      let s = 15;
-      acc.innerHTML = `<button class="btn" id="parar" type="button">Parar (15)</button>`;
-      const b = acc.querySelector("#parar");
-      const parar = () => { caja.classList.remove("grabando"); if (rec.state !== "inactive") rec.stop(); };
-      b.onclick = parar;
-      mensaje("¡Acción! Dilo con sentimiento.");
-      reloj = setInterval(() => { b.textContent = `Parar (${--s})`; if (s <= 0) parar(); }, 1000);
-    }
-    function mostrar(x) {
-      blob = x;
-      if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(blob);
-      caja.hidden = false; caja.classList.remove("espejo");
-      v.srcObject = null; v.src = url; v.muted = false; v.controls = true;
-      v.play().catch(() => {});
-      mensaje("¡Qué actriz! Mírate.");
-      const ext = blob.type.includes("webm") ? "webm" : blob.type.includes("quicktime") ? "mov" : "mp4";
-      const archivo = new File([blob], `adriana-cumple.${ext}`, { type: blob.type });
-      const puede = !!(navigator.canShare && navigator.canShare({ files: [archivo] }));
-      acc.innerHTML = `<button class="btn" id="ok" type="button">Quedó perfecto</button>
-        ${puede ? `<button class="enlace" id="mandar" type="button">Compartir el video</button>` : `<a class="enlace" href="${url}" download="${archivo.name}">Guardar el video</a>`}
-        <button class="enlace" id="repetir" type="button">Grabar otra vez</button>`;
-      if (puede) acc.querySelector("#mandar").onclick = () => navigator.share({ files: [archivo] }).catch(() => {});
-      acc.querySelector("#ok").onclick = () => { v.pause(); listo(); };
-      acc.querySelector("#repetir").onclick = () => { v.pause(); inicio(); };
-    }
-    /* Sin permiso de cámara: se abre la cámara normal del celular. */
-    function conCelular() {
-      caja.hidden = true;
-      mensaje("Usemos la cámara de tu celular.");
-      acc.innerHTML = `<label class="btn">Abrir la cámara<input type="file" accept="video/*" capture="user" class="oculto"></label><button class="enlace" id="yo" type="button">Ya lo dije en voz alta</button>`;
-      acc.querySelector("input").onchange = (e) => e.target.files[0] && mostrar(e.target.files[0]);
-      acc.querySelector("#yo").onclick = listo;
-    }
-    inicio();
-    return () => { vivo = false; clearInterval(reloj); if (rec && rec.state !== "inactive") rec.stop(); apagar(); v.pause(); if (url) URL.revokeObjectURL(url); };
+    const { frase, pista } = CUMPLE.ahorcado, faltan = new Set(frase.replace(/ /g, "")), VIDAS = 6;
+    let malas = 0, quieto = false, vivo = true;
+    zona.innerHTML = `<div class="horca">${munecoAhorcado()}<p class="papelito"><b>Pista</b>${pista}</p></div>
+      <div class="palabras" role="img">${frase.split(" ").map((p) => `<div>${[...p].map((l) => `<span data-l="${l}"></span>`).join("")}</div>`).join("")}</div>
+      <div class="teclas">${[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map((l) => `<button type="button" data-l="${l}">${l}</button>`).join("")}</div>`;
+    const dib = zona.querySelector(".horca svg"), pal = zona.querySelector(".palabras");
+    const leer = () => pal.setAttribute("aria-label", [...frase].map((l) => (l === " " ? "," : faltan.has(l) ? "espacio" : l)).join(" "));
+    const pintar = () => { dib.dataset.malas = malas; };
+    const letra = async (b) => {
+      if (quieto || b.disabled) return;
+      const l = b.dataset.l;
+      b.disabled = true;
+      if (faltan.delete(l)) {
+        b.className = "si";
+        const casillas = pal.querySelectorAll(`[data-l="${l}"]`);
+        casillas.forEach((c) => { c.textContent = l; c.className = "hecha"; });
+        leer();
+        if (faltan.size) { Sonido.siguienteNota(); return mensaje(casillas.length > 1 ? `¡Sí! La ${l} está ${casillas.length} veces.` : `¡Sí! Hay una ${l}.`); }
+        quieto = true;
+        dib.classList.add("libre"); pal.classList.add("lista-ya");
+        mensaje("¡Lo salvaste! Y es la pura verdad.");
+        Sonido.chispa();
+        await espera(2400);
+        if (vivo) listo();
+        return;
+      }
+      b.className = "no-esta";
+      malas++; pintar();
+      if (malas < VIDAS) { Sonido.no(); return mensaje(`No hay ${l}. ${VIDAS - malas === 1 ? "¡Te queda un solo error!" : `Te quedan ${VIDAS - malas} errores.`}`); }
+      // Se pierde el muñeco, pero no las letras: siempre se puede terminar.
+      quieto = true;
+      Sonido.caida(); mensaje("¡Ay, se ahorcó! Viene otro muñeco y conservas tus letras.");
+      await espera(2600);
+      if (!vivo) return;
+      malas = 0; quieto = false; pintar();
+      mensaje("Otra oportunidad. ¡Tú puedes!");
+    };
+    zona.querySelectorAll(".teclas button").forEach((b) => (b.onclick = () => letra(b)));
+    pintar(); leer();
+    return () => { vivo = false; };
   },
 };
 
-/* LLAMAR Y HACER UNA PILATUNA ---------------------------------------- */
+/* LLAMADA EN SECRETO --------------------------------------------------- */
 Retos.llamada = {
-  nombre: "Haz una pilatuna",
-  ayuda: "Llama a alguien de confianza y hazle una pilatuna. Escoge cuál, léela bien y no te rías.",
+  nombre: "La llamada en secreto",
+  ayuda: "Haz la llamada sin reírte y vuelve a esta página cuando cuelgues.",
   iniciar(zona, listo, mensaje) {
-    zona.innerHTML = `<div class="pilatunas">${CUMPLE.pilatunas.map((p, k) => `<button type="button" class="pilatuna" data-k="${k}"><b>${p.titulo}</b><span>${p.guion}</span></button>`).join("")}</div>`;
-    zona.querySelectorAll(".pilatuna").forEach((b) => (b.onclick = () => {
-      const p = CUMPLE.pilatunas[+b.dataset.k];
-      Sonido.tic();
-      mensaje("Sal a llamar y vuelve a esta página cuando cuelgues.");
-      zona.innerHTML = `<div class="libreto"><b>${p.titulo}</b><p>${p.guion}</p><p class="nota">Al final cuéntale que era tu reto de cumpleaños.</p></div>
-        <div class="acciones"><p class="nota">Cuando cuelgues, ¿cómo te fue?</p><button type="button" class="btn" id="cayo">¡Cayó redondito!</button><button type="button" class="enlace" id="no">Me descubrieron</button><button type="button" class="enlace" id="otra">Escoger otra pilatuna</button></div>`;
-      zona.querySelector("#cayo").onclick = () => { mensaje("¡Qué malvada!"); listo(); };
-      zona.querySelector("#no").onclick = () => { mensaje("La intención es lo que cuenta."); listo(); };
-      zona.querySelector("#otra").onclick = () => ver();
-      scrollTo(0, 0);
-    }));
+    zona.innerHTML = `<div class="libreto"><p>${CUMPLE.llamada}</p><p class="nota">Al final cuéntale que era tu reto de cumpleaños.</p></div>
+      <div class="acciones"><p class="nota">Cuando cuelgues, ¿cómo te fue?</p><button type="button" class="btn" id="cayo">¡Cayó redondito!</button><button type="button" class="enlace" id="no">Me descubrió</button></div>`;
+    zona.querySelector("#cayo").onclick = () => { mensaje("¡Qué malvada!"); listo(); };
+    zona.querySelector("#no").onclick = () => { mensaje("La intención es lo que cuenta."); listo(); };
     return () => {};
   },
 };

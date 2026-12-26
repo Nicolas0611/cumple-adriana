@@ -91,7 +91,7 @@ function sobreAbierto(i) {
     <defs><clipPath id="ab${i}"><polygon points="${clipAbajo(b)}"/></clipPath></defs>
     <rect y="30" width="360" height="205" fill="${SOMBRAS[i]}"/>
     <g transform="rotate(-1.5 180 60)"><rect x="22" y="2" width="316" height="190" fill="${PAPEL}" stroke="${TINTA}" stroke-width="1.4"/>
-    <text x="38" y="28" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="700" font-size="17" fill="${TINTA}">Regalo ${i + 1}</text></g>
+    <text x="38" y="28" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="700" font-size="17" fill="${TINTA}">Pista ${i + 1}</text></g>
     <g clip-path="url(#ab${i})">${arteSobre(i)}</g></svg>`;
 }
 
@@ -179,6 +179,20 @@ function bailarina() {
     <g class="pose pa">${cuerpo("M124 128L78 104 62 58M176 128l46 22 34-32", "M134 222l-14 34 8 32h-18M170 222l22 30-6 34h18", -7)}</g>
     <g class="pose pb">${cuerpo("M124 128L78 150 44 118M176 128l46-24 16-46", "M134 222l-22 30 6 34h-18M170 222l14 34-8 32h18", 7)}</g>
     <g class="pose pc">${cuerpo("M124 128L84 160 112 184M176 128l40-34-18-40", "M140 222v66h-18M168 222l30 22-26 24", 0)}</g></svg>`;
+}
+
+/* Las partes aparecen según data-malas; al ganar, el muñeco salta libre. */
+function munecoAhorcado() {
+  const linea = `fill="none" stroke="${TINTA}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg viewBox="0 0 200 190" role="img" aria-label="Dibujo del ahorcado"><ellipse cx="104" cy="180" rx="86" ry="8" fill="#3D8BFF"/>
+    <g class="palo"><path d="M40 178V18h92" fill="none" stroke="#FF7A2F" stroke-width="9" transform="translate(4 3)"/><path d="M16 178h52M40 178V14h92v20M40 46l30-32" ${linea}/></g>
+    <g class="muneco">
+      <g class="m1"><circle cx="135" cy="57" r="20" fill="#FFE800"/><circle cx="132" cy="54" r="20" ${linea}/><path class="bien-va" d="M125 51h.1M139 51h.1M125 61q7 6 14 0" ${linea}/><path class="mal-va" d="M121 47l7 7m0-7l-7 7M136 47l7 7m0-7l-7 7M126 65q6-6 12 0" ${linea} style="stroke-width:3"/></g>
+      <g class="m2"><path d="M120 78h30v44h-30Z" fill="#FF48B0"/><path d="M117 75h30v44h-30Z" ${linea}/></g>
+      <path class="m3 cuelga" d="M117 80l-17 28" ${linea}/><path class="m4 cuelga" d="M147 80l17 28" ${linea}/>
+      <path class="arriba" d="M117 80L96 54M147 80l21-26" ${linea}/>
+      <path class="m5" d="M124 119l-6 36h-9" ${linea}/><path class="m6" d="M140 119l6 36h9" ${linea}/>
+    </g></svg>`;
 }
 
 function pepino() {

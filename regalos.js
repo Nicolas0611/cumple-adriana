@@ -5,35 +5,17 @@
 window.CUMPLE = {
   nombre: "Adriana",
   nombreCompleto: "Adriana Chauta",
-  de: "Nicolás",
   fechaLarga: "26 de diciembre de 2026",
   fechaSello: "26 DIC 2026",
 
-  // Si "titulo" queda vacío, el vale dice "Regalo sorpresa"
-  // y le pide a Adriana mostrártelo para que se lo entregues.
-  regalos: [
-    { titulo: "Un rubor en crema", detalle: "Para darles color a las mejillas." },
-    { titulo: "Una sombra en crema", detalle: "Para que los ojos también celebren." },
-    { titulo: "Unas aromáticas de lavanda", detalle: "Para un rato de calma, sin afán." },
-    { titulo: "Un canguro para ir a pilates", detalle: "Para llevar tus cosas a clase con las manos libres." },
-    {
-      titulo: "Una cita en Bèl",
-      detalle:
-        "Bono para una cita en Bèl Medicina Estética, para que comiences un tratamiento de rejuvenecimiento para tu piel.",
-      datos: [
-        ["Dónde", "Calle 110 # 9-25, consultorio 601, Bogotá"],
-        ["Horario", "Lun, mar, jue y vie, 8 a. m. a 6 p. m. Mié y sáb, 8 a. m. a 3 p. m."],
-      ],
-      enlaces: [
-        {
-          texto: "Agendar por WhatsApp",
-          url:
-            "https://wa.me/573118058080?text=" +
-            encodeURIComponent("Hola, soy Adriana Chauta. Quiero agendar una cita de valoración facial."),
-        },
-        { texto: "Conocer Bèl", url: "https://bel.clinic/" },
-      ],
-    },
+  // Al rasgar cada sobre sale la pista de dónde está escondido el regalo.
+  // La página nunca dice qué es el regalo.
+  pistas: [
+    "En uno de los lugares favoritos de tu nieta.",
+    "Uno de los lugares que más visitas en el día.",
+    "En el lugar que más te relaja estar en las mañanas.",
+    "En el lugar que abandonas cuando te pones tu uniforme.",
+    "En el objeto más nuevo de la casa.",
   ],
 
   restaurantes: [
@@ -42,19 +24,11 @@ window.CUMPLE = {
     { nombre: "Abasto", tipo: "Cocina colombiana", mapa: "Abasto restaurante Bogotá" },
   ],
 
-  // Frases para el reto de grabarse
-  frases: [
-    "Hoy cumplo años, estoy divina y no pienso lavar ni un plato.",
-    "Señoras y señores, con ustedes: la reina de esta casa. Pueden aplaudir.",
-    "Este año me voy a consentir, y al que no le guste, que me traiga torta.",
-  ],
+  // Reto del ahorcado (sin tildes)
+  ahorcado: { frase: "SOY BENDECIDA", pista: "Son dos palabras y hablan de ti." },
 
-  // Pilatunas para el reto de la llamada
-  pilatunas: [
-    { titulo: "El viaje a la Luna", guion: "Dile muy seria que te ganaste un viaje a la Luna, que sales mañana y que necesitas que te riegue las matas." },
-    { titulo: "La llamada en secreto", guion: "Habla toda la llamada en susurros. Si pregunta por qué, dile que las paredes también cumplen años." },
-    { titulo: "La cantante", guion: "Apenas conteste, cántate el Feliz cumpleaños completo, a todo pulmón, sin decir quién eres." },
-  ],
+  // Reto de la llamada
+  llamada: "Llama a tu papá y habla toda la llamada en susurros. Si pregunta por qué, dile que porque las paredes tienen oídos.",
 
   mensajeFinal: [
     "Mamá:",
