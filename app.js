@@ -249,7 +249,7 @@ function final() {
   app.innerHTML = `<section class="final">${volver}<article class="vale carta-final"><h1 tabindex="-1">Feliz cumpleaños</h1>
     ${CUMPLE.mensajeFinal.map((p, k) => `<p class="vale-d" style="--k:${k}">${esc(p)}</p>`).join("")}</article>
     <h2>Un video para ti</h2>
-    <div class="foto"><video id="video" src="mama.mp4" poster="mama.jpg" width="720" height="1280" preload="metadata" playsinline aria-label="Fotos de ${esc(CUMPLE.nombre)} con música"></video></div>
+    <div class="foto"><video id="video" src="mama.mp4?v=2" poster="mama.jpg" width="720" height="1280" preload="metadata" playsinline aria-label="Fotos de ${esc(CUMPLE.nombre)} con música"></video></div>
     <div class="acciones"><button type="button" class="btn" id="verlo">Ver el video</button></div>
     <div class="acciones"><button type="button" class="btn" id="cancion">Tocar el Feliz cumpleaños</button></div>
     <h2>Tus pistas</h2><ul class="lista">${TODOS.map((i) => `<li style="--c:${TINTAS[i]}"><a href="#vale-${i + 1}">${i + 1}. ${esc(CUMPLE.pistas[i])}</a></li>`).join("")}
